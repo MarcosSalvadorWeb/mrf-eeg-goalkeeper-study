@@ -1,0 +1,393 @@
+---
+title: "Analise de Estabilidade"
+author: "Marcos Salvador - 15474845"
+date: "2026-05-11"
+output:
+  html_document:
+    df_print: paged
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
+
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(patchwork)
+library(stringr)
+library(purrr)
+library(readr)
+library(tibble)
+library(TOSTER)
+
+resolve_input_path <- function() {
+  current_input <- tryCatch(knitr::current_input(dir = TRUE), error = function(e) character(0))
+  if (length(current_input) > 0 && nzchar(current_input[[1]])) {
+    current_input <- current_input[[1]]
+    return(normalizePath(current_input, mustWork = FALSE))
+  }
+
+  cmd_args <- commandArgs(trailingOnly = FALSE)
+  file_arg <- grep("^--file=", cmd_args, value = TRUE)
+  if (length(file_arg) > 0) {
+    return(normalizePath(sub("^--file=", "", file_arg[1]), mustWork = FALSE))
+  }
+
+  return(normalizePath(getwd(), mustWork = FALSE))
+}
+
+resolve_input_dir <- function() {
+  path <- resolve_input_path()
+  if (isTRUE(file.info(path)$isdir)) {
+    return(path)
+  }
+  dirname(path)
+}
+
+report_dir <- resolve_input_dir()
+project_root <- normalizePath(file.path(report_dir, "..", "..", ".."), mustWork = FALSE)
+
+# Booleano principal deste Rmd:
+# FALSE -> modo completo
+# TRUE  -> modo teste
+SCRIPT_TEST_MODE <- FALSE
+
+# Escopo principal da analise:
+# "binary"  -> apenas alvos binarios
+# "ternary" -> apenas alvo multiclasse/ternario
+# "all"     -> ambos
+TASK_SCOPE <- "ternary"
+
+mode_config <- if (SCRIPT_TEST_MODE) {
+  list(
+    mode_name = "test",
+    stability_dir = file.path(project_root, "results", "Test", "Stability_Tests"),
+    graphics_dir = file.path(project_root, "results", "Test", "Graphics", "analise_estabilidade")
+  )
+} else {
+  list(
+    mode_name = "complete",
+    stability_dir = file.path(project_root, "results", "Stability_Tests"),
+    graphics_dir = file.path(project_root, "results", "Graphics", "analise_estabilidade")
+  )
+}
+
+tables_dir <- file.path(mode_config$stability_dir, "tables")
+pointwise_dir <- file.path(mode_config$stability_dir, "pointwise")
+summary_csv <- file.path(tables_dir, "resumo_geral.csv")
+output_dir <- file.path(mode_config$graphics_dir, TASK_SCOPE)
+dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
+
+knitr::opts_knit$set(root.dir = project_root)
+knitr::opts_chunk$set(fig.path = file.path(output_dir, "knit_"))
+
+save_plot <- function(plot_obj, filename, width = 10, height = 4, dpi = 220) {
+  out_path <- file.path(output_dir, filename)
+  ggsave(out_path, plot = plot_obj, width = width, height = height, dpi = dpi)
+  out_path
+}
+
+cat("Modo:", mode_config$mode_name, "\n")
+cat("Entrada resumo:", summary_csv, "\n")
+cat("Entrada pointwise:", pointwise_dir, "\n")
+cat("Escopo:", TASK_SCOPE, "\n")
+cat("Saidas:", output_dir, "\n")
+```
+
+# Configuracao
+
+```{r}
+if (!file.exists(summary_csv)) {
+  stop("Arquivo de resumo nao encontrado: ", summary_csv)
+}
+
+if (!dir.exists(pointwise_dir)) {
+  stop("Diretorio pointwise nao encontrado: ", pointwise_dir)
+}
+
+dados_estabilidade <- readr::read_csv(summary_csv, show_col_types = FALSE)
+
+dados_estabilidade <- dados_estabilidade %>%
+  mutate(
+    task_group = case_when(
+      task_type == "binary" ~ "binary",
+      task_type == "multiclass" ~ "ternary",
+      TRUE ~ "other"
+    )
+  )
+
+allowed_task_groups <- switch(
+  TASK_SCOPE,
+  binary = "binary",
+  ternary = "ternary",
+  all = c("binary", "ternary"),
+  stop("TASK_SCOPE invalido: ", TASK_SCOPE)
+)
+
+dados_estabilidade <- dados_estabilidade %>%
+  filter(task_group %in% allowed_task_groups)
+
+if (nrow(dados_estabilidade) == 0) {
+  stop("Nenhuma linha encontrada para o escopo ", TASK_SCOPE, " em ", summary_csv)
+}
+
+targets_interesse <- unique(dados_estabilidade$target)
+
+dados_pred_eval <- dados_estabilidade %>%
+  transmute(
+    vol_id,
+    target,
+    task_group,
+    neighbors,
+    dm_pvalue,
+    wilcoxon_prob_emp_pvalue,
+    delta_log_loss = logloss_neighbors - logloss_full,
+    delta_acc = accuracy_neighbors - accuracy_full,
+    delta_brier = brier_neighbors - brier_full,
+    dm_significativo = if_else(dm_pvalue < 0.05, "Rejeita H0", "Nao rejeita H0"),
+    wilcoxon_significativo = if_else(wilcoxon_prob_emp_pvalue < 0.05, "Rejeita H0", "Nao rejeita H0"),
+    direcao_logloss = if_else(delta_log_loss > 0, "Full melhor", "Neighbors melhor"),
+    direcao_brier = if_else(delta_brier > 0, "Full melhor", "Neighbors melhor"),
+    direcao_acc = if_else(delta_acc > 0, "Neighbors melhor", "Full melhor")
+  )
+
+readr::write_csv(dados_pred_eval, file.path(output_dir, "dados_pred_eval.csv"))
+dados_pred_eval
+```
+
+# Analise de Equivalencia Preditiva
+
+```{r}
+plot_delta <- function(df, variable, title, fill_color) {
+  ggplot(df, aes(x = target, y = .data[[variable]], fill = task_group)) +
+    geom_boxplot(alpha = 0.85, outlier.alpha = 0.5) +
+    geom_hline(yintercept = 0, linetype = "dashed", color = "black") +
+    scale_fill_manual(values = c(binary = fill_color, ternary = "#6A7FDB")) +
+    labs(title = title, x = "Alvo", y = NULL, fill = "Tipo") +
+    theme_minimal(base_size = 12) +
+    theme(legend.position = "bottom")
+}
+
+plot_logloss <- plot_delta(dados_pred_eval, "delta_log_loss", "Delta Log Loss", "#D96C5F")
+plot_acc <- plot_delta(dados_pred_eval, "delta_acc", "Delta Accuracy", "#6C9A4B")
+plot_brier <- plot_delta(dados_pred_eval, "delta_brier", "Delta Brier", "#5B8FD9")
+
+plot_deltas <- plot_logloss + plot_acc + plot_brier + plot_layout(ncol = 3)
+plot_deltas
+
+save_plot(plot_deltas, "boxplots_deltas_estabilidade.png", width = 14, height = 4.8)
+
+wilcox_resumo <- tibble(
+  task_group = character(),
+  metrica = character(),
+  p_value = double()
+)
+
+wilcox_resumo <- dados_pred_eval %>%
+  group_by(task_group) %>%
+  summarise(
+    delta_log_loss = wilcox.test(delta_log_loss, mu = 0)$p.value,
+    delta_acc = wilcox.test(delta_acc, mu = 0)$p.value,
+    delta_brier = wilcox.test(delta_brier, mu = 0)$p.value,
+    .groups = "drop"
+  ) %>%
+  pivot_longer(cols = c(delta_log_loss, delta_acc, delta_brier), names_to = "metrica", values_to = "p_value")
+
+dm_tab <- dados_pred_eval %>%
+  count(task_group, dm_significativo, name = "n") %>%
+  group_by(task_group) %>%
+  mutate(proporcao = round(n / sum(n), 3))
+
+wil_tab <- dados_pred_eval %>%
+  count(task_group, wilcoxon_significativo, name = "n") %>%
+  group_by(task_group) %>%
+  mutate(proporcao = round(n / sum(n), 3))
+
+direcao_acc_tab <- dados_pred_eval %>%
+  count(task_group, direcao_acc, name = "n") %>%
+  group_by(task_group) %>%
+  mutate(proporcao = round(n / sum(n), 3))
+
+direcao_log_tab <- dados_pred_eval %>%
+  count(task_group, direcao_logloss, name = "n") %>%
+  group_by(task_group) %>%
+  mutate(proporcao = round(n / sum(n), 3))
+
+direcao_brier_tab <- dados_pred_eval %>%
+  count(task_group, direcao_brier, name = "n") %>%
+  group_by(task_group) %>%
+  mutate(proporcao = round(n / sum(n), 3))
+
+task_target_resumo <- dados_pred_eval %>%
+  count(task_group, target, name = "n")
+
+readr::write_csv(wilcox_resumo, file.path(output_dir, "wilcox_resumo_deltas.csv"))
+readr::write_csv(dm_tab, file.path(output_dir, "dm_significancia_resumo.csv"))
+readr::write_csv(wil_tab, file.path(output_dir, "wilcoxon_prob_resumo.csv"))
+readr::write_csv(direcao_acc_tab, file.path(output_dir, "direcao_delta_acc.csv"))
+readr::write_csv(direcao_log_tab, file.path(output_dir, "direcao_delta_logloss.csv"))
+readr::write_csv(direcao_brier_tab, file.path(output_dir, "direcao_delta_brier.csv"))
+readr::write_csv(task_target_resumo, file.path(output_dir, "task_target_resumo.csv"))
+
+wilcox_resumo
+dm_tab
+wil_tab
+direcao_acc_tab
+direcao_log_tab
+direcao_brier_tab
+task_target_resumo
+```
+
+## Teste de McNemar
+
+```{r}
+# O teste de McNemar aqui compara corretude (acertou/errou) entre full e neighbors.
+# Isso continua valido para binary e ternary, mas no caso ternary ele nao separa
+# qual classe errou; ele testa apenas mudanca global de acerto.
+rodar_mcnemar_seguro <- function(df) {
+  df <- df[!is.na(df$y_true) & !is.na(df$pred_full) & !is.na(df$pred_neighbors), ]
+  if (nrow(df) == 0) return(NULL)
+
+  full_correct <- factor(df$pred_full == df$y_true, levels = c(FALSE, TRUE))
+  neighbors_correct <- factor(df$pred_neighbors == df$y_true, levels = c(FALSE, TRUE))
+  tab <- table(neighbors_correct, full_correct)
+
+  teste <- tryCatch(mcnemar.test(tab), error = function(e) NULL)
+  if (is.null(teste)) return(NULL)
+
+  n_full_melhor <- unname(tab["FALSE", "TRUE"])
+  n_neighbors_melhor <- unname(tab["TRUE", "FALSE"])
+  vencedor <- ifelse(
+    n_full_melhor > n_neighbors_melhor,
+    "full",
+    ifelse(n_neighbors_melhor > n_full_melhor, "neighbors", "empate")
+  )
+
+  tibble(
+    n = nrow(df),
+    acc_full = mean(df$pred_full == df$y_true),
+    acc_neighbors = mean(df$pred_neighbors == df$y_true),
+    delta_acc = mean(df$pred_full == df$y_true) - mean(df$pred_neighbors == df$y_true),
+    full_melhor = n_full_melhor,
+    neighbors_melhor = n_neighbors_melhor,
+    vencedor = vencedor,
+    mcnemar_stat = unname(teste$statistic),
+    p_value = teste$p.value,
+    significativo = teste$p.value < 0.05
+  )
+}
+
+arquivos_pointwise <- list.files(pointwise_dir, pattern = "\\.csv$", full.names = TRUE)
+cat("Arquivos pointwise encontrados:", length(arquivos_pointwise), "\n")
+
+resultado_mcnemar <- purrr::map_dfr(arquivos_pointwise, function(arq) {
+  df <- tryCatch(readr::read_csv(arq, show_col_types = FALSE), error = function(e) NULL)
+  if (is.null(df)) return(tibble())
+
+  cols_necessarias <- c("y_true", "pred_full", "pred_neighbors", "target", "vol_id")
+  if (!all(cols_necessarias %in% names(df))) return(tibble())
+
+  df <- df %>% filter(target %in% targets_interesse)
+  if (nrow(df) == 0) return(tibble())
+
+  purrr::map_dfr(unique(df$target), function(tg) {
+    df_sub <- df %>% filter(target == tg)
+    res <- rodar_mcnemar_seguro(df_sub)
+    if (is.null(res)) return(tibble())
+
+    task_group <- if ("prob_full_2" %in% names(df_sub) || tg == "gk_ch") "ternary" else "binary"
+
+    bind_cols(
+      tibble(
+        arquivo = basename(arq),
+        vol_id = dplyr::first(df_sub$vol_id),
+        target = tg,
+        task_group = task_group
+      ),
+      res
+    )
+  })
+})
+
+resultado_mcnemar <- resultado_mcnemar %>%
+  arrange(target, vol_id)
+
+readr::write_csv(resultado_mcnemar, file.path(output_dir, "resultado_mcnemar.csv"))
+
+mcnemar_vencedor_resumo <- resultado_mcnemar %>%
+  count(task_group, vencedor, name = "n") %>%
+  group_by(task_group) %>%
+  mutate(proporcao = round(n / sum(n), 3))
+
+mcnemar_significativo_resumo <- resultado_mcnemar %>%
+  count(task_group, significativo, name = "n") %>%
+  group_by(task_group) %>%
+  mutate(proporcao = round(n / sum(n), 3))
+
+readr::write_csv(mcnemar_vencedor_resumo, file.path(output_dir, "mcnemar_vencedor_resumo.csv"))
+readr::write_csv(mcnemar_significativo_resumo, file.path(output_dir, "mcnemar_significativo_resumo.csv"))
+
+plot_mcnemar <- ggplot(resultado_mcnemar, aes(x = target, y = delta_acc, fill = vencedor)) +
+  geom_boxplot(alpha = 0.85, outlier.alpha = 0.5) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "black") +
+  scale_fill_manual(values = c(full = "#D96C5F", neighbors = "#6C9A4B", empate = "#B0B0B0")) +
+  labs(title = "Delta de Accuracy no McNemar", x = "Alvo", y = "acc_full - acc_neighbors", fill = "Vencedor") +
+  theme_minimal(base_size = 12) +
+  facet_wrap(~ task_group, scales = "free_x")
+
+plot_mcnemar
+save_plot(plot_mcnemar, "mcnemar_delta_acc.png", width = 10, height = 4.8)
+
+mcnemar_vencedor_resumo
+mcnemar_significativo_resumo
+resultado_mcnemar
+```
+
+## Teste de Equivalencia TOST
+
+```{r}
+# O TOST abaixo usa deltas agregados de metricas e continua apropriado
+# tanto para binary quanto para ternary.
+tost_por_grupo <- function(df, variable) {
+  values <- df[[variable]]
+  TOSTER::TOSTone.raw(
+    m = mean(values, na.rm = TRUE),
+    mu = 0,
+    sd = sd(values, na.rm = TRUE),
+    n = sum(!is.na(values)),
+    low_eqbound = -0.02,
+    high_eqbound = 0.02
+  )
+}
+
+tost_resumo <- dados_pred_eval %>%
+  group_split(task_group) %>%
+  purrr::map_dfr(function(df_group) {
+    acc_res <- tost_por_grupo(df_group, "delta_acc")
+    brier_res <- tost_por_grupo(df_group, "delta_brier")
+
+    tibble(
+      task_group = unique(df_group$task_group),
+      metrica = c("delta_acc", "delta_brier"),
+      low_eqbound = c(-0.02, -0.02),
+      high_eqbound = c(0.02, 0.02),
+      p_value_tost_low = c(acc_res$TOST_p1, brier_res$TOST_p1),
+      p_value_tost_high = c(acc_res$TOST_p2, brier_res$TOST_p2),
+      p_value_nhst = c(acc_res$NHST_p.value, brier_res$NHST_p.value)
+    )
+  })
+
+readr::write_csv(tost_resumo, file.path(output_dir, "tost_resumo.csv"))
+tost_resumo
+```
+
+## Saidas Geradas
+
+```{r}
+saida_gerada <- tibble(
+  arquivo = sort(list.files(output_dir))
+)
+
+saida_gerada
+cat("Diretorio final de saida:", output_dir, "\n")
+```

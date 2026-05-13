@@ -1,0 +1,1069 @@
+---
+title: "Graficos"
+author: "Marcos Salvador - 15474845"
+date: "2026-04-06"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+
+resolve_input_path <- function() {
+  current_input <- tryCatch(knitr::current_input(dir = TRUE), error = function(e) character(0))
+  if (length(current_input) > 0 && nzchar(current_input[[1]])) {
+    current_input <- current_input[[1]]
+    return(normalizePath(current_input, mustWork = FALSE))
+  }
+
+  cmd_args <- commandArgs(trailingOnly = FALSE)
+  file_arg <- grep("^--file=", cmd_args, value = TRUE)
+  if (length(file_arg) > 0) {
+    return(normalizePath(sub("^--file=", "", file_arg[1]), mustWork = FALSE))
+  }
+
+  normalizePath(getwd(), mustWork = FALSE)
+}
+
+resolve_input_dir <- function() {
+  path <- resolve_input_path()
+  if (isTRUE(file.info(path)$isdir)) {
+    return(path)
+  }
+  dirname(path)
+}
+
+report_dir <- resolve_input_dir()
+project_root <- normalizePath(file.path(report_dir, "..", "..", ".."), mustWork = FALSE)
+
+# False -> resultados completos
+# True  -> resultados de teste
+SCRIPT_TEST_MODE <- FALSE
+
+complexity_root <- if (SCRIPT_TEST_MODE) {
+  file.path(project_root, "results", "Test", "Complexity_Analysis")
+} else {
+  file.path(project_root, "results", "Complexity_Analysis")
+}
+
+tables_dir <- file.path(complexity_root, "tabelas")
+figures_dir <- file.path(complexity_root, "figuras")
+complexity_csv <- file.path(tables_dir, "analise_complexidade_k_detalhada.csv")
+
+dir.create(figures_dir, recursive = TRUE, showWarnings = FALSE)
+if (!file.exists(complexity_csv)) {
+  stop("Arquivo de complexidade nao encontrado: ", complexity_csv)
+}
+
+knitr::opts_knit$set(root.dir = project_root)
+knitr::opts_chunk$set(fig.path = file.path(figures_dir, "knit_"))
+```
+
+```{r}
+df <- read.csv(complexity_csv)
+```
+
+
+```{r}
+
+# ==========================================================
+# OBJETIVO:
+# 1) Escolher o melhor c0 de forma JUSTA
+#    (comparando dentro de ID + Variavel + k_max)
+# 2) Sugerir um k_max global
+#    (maior frequência de vitória em LL_CV_MEAN)
+# ==========================================================
+
+# ----------------------------------------------------------
+# PACOTES
+# ----------------------------------------------------------
+if (!require("pacman")) install.packages("pacman")
+pacman::p_load(tidyverse, kableExtra)
+
+# ----------------------------------------------------------
+# LEITURA
+# ----------------------------------------------------------
+dados <- read.csv(
+complexity_csv
+)
+
+dados$c0 <- as.numeric(dados$c0)
+dados$k_max <- as.numeric(dados$k_max)
+dados$LL_CV_MEAN <- as.numeric(dados$LL_CV_MEAN)
+
+# ==========================================================
+# TABELA 1 — c0 vencedor (controlando k_max)
+# ==========================================================
+
+tab_c0 <- dados %>%
+  group_by(ID, Variavel, k_max) %>%
+  slice_max(LL_CV_MEAN, n = 1, with_ties = FALSE) %>%
+  ungroup() %>%
+  count(c0, name = "Vitorias") %>%
+  complete(
+    c0 = sort(unique(dados$c0)),
+    fill = list(Vitorias = 0)
+  ) %>%
+  mutate(
+    Taxa = 100 * Vitorias / sum(Vitorias)
+  ) %>%
+  arrange(c0)
+
+linha_best_c0 <- which(tab_c0$Vitorias == max(tab_c0$Vitorias))[1]
+
+tab_c0 %>%
+  kbl(
+    caption = "Desempenho da Regularização c",
+    digits = 2,
+    col.names = c("c", "Vitórias", "Taxa (%)"),
+    align = "c"
+  ) %>%
+  kable_classic(full_width = FALSE, html_font = "Arial") %>%
+  row_spec(linha_best_c0, background = "#DFF0D8", bold = TRUE)
+```
+
+```{r}
+# ==========================================================
+# OBJETIVO:
+# Distribuição de k_escolhido por c0
+# mostrando SEMPRE k = 1 até 8
+# ==========================================================
+
+# ----------------------------------------------------------
+# PACOTES
+# ----------------------------------------------------------
+if (!require("pacman")) install.packages("pacman")
+pacman::p_load(tidyverse, kableExtra)
+
+# ----------------------------------------------------------
+# LEITURA
+# ----------------------------------------------------------
+dados <- read.csv(
+complexity_csv
+)
+
+dados$c0 <- as.numeric(dados$c0)
+dados$k_escolhido <- as.numeric(dados$k_escolhido)
+
+# ==========================================================
+# TABELA PRINCIPAL
+# ==========================================================
+
+tab_dist <- dados %>%
+  count(c0, k_escolhido, name = "n") %>%
+  complete(
+    c0,
+    k_escolhido = 1:8,
+    fill = list(n = 0)
+  ) %>%
+  group_by(c0) %>%
+  mutate(
+    prop = 100 * n / sum(n)
+  ) %>%
+  ungroup() %>%
+  select(k_escolhido, c0, prop) %>%
+  pivot_wider(
+    names_from = c0,
+    values_from = prop,
+    values_fill = 0
+  ) %>%
+  arrange(k_escolhido)
+
+# arredondar colunas numéricas
+tab_dist[,-1] <- round(tab_dist[,-1], 2)
+
+# ==========================================================
+# TABELA FINAL
+# ==========================================================
+
+tab_dist %>%
+  kbl(
+    caption = "Distribuição percentual de k escolhido por c ",
+    align = "c"
+  ) %>%
+  kable_classic(full_width = FALSE, html_font = "Arial") %>%
+  column_spec(
+    which(colnames(tab_dist) == "0.3"),
+    background = "#DFF0D8",
+    bold = TRUE
+  )
+```
+
+
+```{r}
+# ==========================================================
+# OBJETIVO:
+# Escolher k_max olhando apenas a coluna c0 = 0.3
+# usando os valores observados de k_escolhido.
+#
+# Ideia:
+# escolher o MENOR k_max que abrange todos os k escolhidos
+# (ou quase todos, se quiser usar percentil).
+# ==========================================================
+
+# ----------------------------------------------------------
+# PACOTES
+# ----------------------------------------------------------
+if (!require("pacman")) install.packages("pacman")
+pacman::p_load(tidyverse, kableExtra)
+
+# ----------------------------------------------------------
+# LEITURA
+# ----------------------------------------------------------
+dados <- read.csv(
+complexity_csv
+)
+
+dados$c0 <- as.numeric(dados$c0)
+dados$k_escolhido <- as.numeric(dados$k_escolhido)
+
+# ==========================================================
+# FILTRAR c0 = 0.3
+# ==========================================================
+
+dados_03 <- dados %>%
+  filter(c0 == 0.3)
+
+# ==========================================================
+# TABELA 1 — Frequência de k_escolhido para c0 = 0.3
+# ==========================================================
+
+tab_k <- dados_03 %>%
+  count(k_escolhido, name = "Frequencia") %>%
+  complete(
+    k_escolhido = 1:max(dados$k_escolhido, na.rm = TRUE),
+    fill = list(Frequencia = 0)
+  ) %>%
+  mutate(
+    Proporcao = 100 * Frequencia / sum(Frequencia),
+    Acumulada = cumsum(Proporcao)
+  )
+
+# menor k que cobre 100%
+k_total <- max(dados_03$k_escolhido, na.rm = TRUE)
+
+# menor k que cobre 95%
+k_95 <- tab_k %>%
+  filter(Acumulada >= 95) %>%
+  slice(1) %>%
+  pull(k_escolhido)
+
+tab_k %>%
+  kbl(
+    caption = "Distribuição de k_escolhido para c0 = 0.3",
+    digits = 2,
+    align = "c"
+  ) %>%
+  kable_classic(full_width = FALSE, html_font = "Arial") %>%
+  row_spec(which(tab_k$k_escolhido == k_95),
+           background = "#D9EDF7", bold = TRUE) %>%
+  row_spec(which(tab_k$k_escolhido == k_total),
+           background = "#DFF0D8", bold = TRUE)
+
+# ==========================================================
+# RESULTADOS NO CONSOLE
+# ==========================================================
+
+cat("\nMenor k_max que cobre 100% dos casos:", k_total)
+cat("\nMenor k_max que cobre 95% dos casos :", k_95)
+```
+
+```{r}
+# =============================================================================
+# ANÁLISE DE COMPLEXIDADE: Tendência de LL_CV_MEAN em função de c0
+# Nível: Relatório FAPESP
+# =============================================================================
+
+if (!require("pacman")) install.packages("pacman")
+pacman::p_load(tidyverse, patchwork, scales)
+
+# -----------------------------------------------------------------------------
+# 1. CARREGAR E PROCESSAR DADOS
+# -----------------------------------------------------------------------------
+dados <- read.csv(complexity_csv)
+# Selecionar o melhor modelo por (ID, Variavel, c0)
+
+dados_best <- dados %>%
+  group_by(ID, Variavel, k_max, c0) %>%
+  summarise(Melhor_LL = max(LL_CV_MEAN, na.rm = TRUE), .groups = "drop") %>%
+  group_by(ID, Variavel, k_max) %>%
+  mutate(
+    Delta_LL = max(Melhor_LL, na.rm = TRUE) - Melhor_LL
+  ) %>%
+  ungroup()
+
+
+# Rótulos amigáveis para as direções
+rotulos_dir <- c(
+  "bin_esquerda" = "Esquerda",
+  "bin_meio"     = "Centro",
+  "bin_direita"  = "Direita"
+)
+dados_best <- dados_best %>%
+  mutate(Direcao = recode(Variavel, !!!rotulos_dir))
+
+# Estatísticas resumo por (Variavel, c0): média e IC 95% via t
+resumo <- dados_best %>%
+  group_by(Direcao, c0) %>%
+  summarise(
+    n      = n(),
+    media  = mean(Delta_LL, na.rm = TRUE),
+    ep     = sd(Delta_LL, na.rm = TRUE) / sqrt(n()),
+    ic_inf = media - qt(0.975, df = n() - 1) * ep,
+    ic_sup = media + qt(0.975, df = n() - 1) * ep,
+    .groups = "drop"
+  )
+
+# -----------------------------------------------------------------------------
+# 2. PALETA E TEMA FAPESP
+# -----------------------------------------------------------------------------
+cores_dir <- c(
+  "Esquerda" = "#2166AC",
+  "Centro"   = "#4DAC26",
+  "Direita"  = "#D6604D"
+)
+
+tema_fapesp <- theme_classic(base_size = 11) +
+  theme(
+    text                = element_text(family = "sans"),
+    plot.title          = element_text(size = 13, face = "bold",   hjust = 0, margin = margin(b = 4)),
+    plot.subtitle       = element_text(size = 9.5, color = "grey35", hjust = 0, margin = margin(b = 10)),
+    plot.caption        = element_text(size = 8,   color = "grey50", hjust = 0, margin = margin(t = 8)),
+    axis.title          = element_text(size = 10),
+    axis.text           = element_text(size = 9),
+    axis.line           = element_line(color = "grey30"),
+    axis.ticks          = element_line(color = "grey50"),
+    panel.grid.major.y  = element_line(color = "grey90", linewidth = 0.4),
+    panel.grid.major.x  = element_blank(),
+    panel.grid.minor    = element_blank(),
+    legend.position     = "none",
+    strip.text          = element_text(size = 10.5, face = "bold"),
+    strip.background    = element_blank(),
+    plot.margin         = margin(12, 16, 8, 12)
+  )
+
+# -----------------------------------------------------------------------------
+# 3. GRÁFICO A — Painel único com faixas de IC (visão integrada)
+# -----------------------------------------------------------------------------
+p_geral <- ggplot(resumo, aes(x = c0, color = Direcao, fill = Direcao)) +
+  # IC 95% como faixa translúcida
+  geom_ribbon(aes(ymin = ic_inf, ymax = ic_sup), alpha = 0.15, color = NA) +
+  # Linha de tendência média
+  geom_line(aes(y = media), linewidth = 1.2) +
+  geom_point(aes(y = media), size = 2.5, shape = 21, fill = "white", stroke = 1.4) +
+  # Referência zero
+  geom_hline(yintercept = 0, linetype = "dashed", color = "grey40", linewidth = 0.5) +
+  scale_color_manual(values = cores_dir, name = "Direção") +
+  scale_fill_manual(values = cores_dir, name = "Direção") +
+  scale_x_continuous(
+    breaks = sort(unique(resumo$c0)),
+    labels = as.character(sort(unique(resumo$c0)))
+  ) +
+  scale_y_continuous(labels = label_number(accuracy = 0.01)) +
+  labs(
+    title    = "Efeito da Regularização c sobre o Desempenho Preditivo",
+    subtitle = "Perda média em relação ao melhor c dentro de cada cenário (± IC 95%)",
+    x        = "Parâmetro de regularização c" ,
+    y        = expression(Delta * "LL-CV (distância ao melhor modelo)"),
+    caption  = "Valores iguais a zero indicam o melhor desempenho local. Valores positivos indicam perda relativa."
+  ) +
+  theme_classic(base_size = 11) +
+  theme(
+    plot.title         = element_text(size = 13, face = "bold", hjust = 0, margin = margin(b = 4)),
+    plot.subtitle      = element_text(size = 9.5, color = "grey35", margin = margin(b = 10)),
+    plot.caption       = element_text(size = 8, color = "grey50", hjust = 0, margin = margin(t = 8)),
+    axis.line          = element_line(color = "grey30"),
+    panel.grid.major.y = element_line(color = "grey90", linewidth = 0.4),
+    panel.grid.minor   = element_blank(),
+    legend.position    = "right",
+    legend.title       = element_text(face = "bold", size = 9.5),
+    legend.text        = element_text(size = 9),
+    plot.margin        = margin(12, 16, 8, 12)
+  )
+
+# -----------------------------------------------------------------------------
+# 4. GRÁFICO B — Facetado por direção com voluntários ao fundo
+# -----------------------------------------------------------------------------
+p_facet <- ggplot() +
+  # Linhas individuais (voluntários) — fundo, bem sutis
+  geom_line(
+    data    = dados_best,
+    aes(x = c0, y = Delta_LL, group = ID),
+    color   = "grey70",
+    alpha   = 0.4,
+    linewidth = 0.45
+  ) +
+  # Faixa IC 95%
+  geom_ribbon(
+    data = resumo,
+    aes(x = c0, ymin = ic_inf, ymax = ic_sup, fill = Direcao),
+    alpha = 0.25, color = NA
+  ) +
+  # Linha média
+  geom_line(
+    data = resumo,
+    aes(x = c0, y = media, color = Direcao),
+    linewidth = 1.3
+  ) +
+  geom_point(
+    data = resumo,
+    aes(x = c0, y = media, color = Direcao),
+    size = 2.8, shape = 21, fill = "white", stroke = 1.5
+  ) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "grey40", linewidth = 0.5) +
+  facet_wrap(~ Direcao, ncol = 3) +
+  scale_color_manual(values = cores_dir) +
+  scale_fill_manual(values = cores_dir) +
+  scale_x_continuous(
+    breaks = sort(unique(resumo$c0)),
+    labels = as.character(sort(unique(resumo$c0)))
+  ) +
+  scale_y_continuous(labels = label_number(accuracy = 0.01)) +
+  labs(
+    title    = "Tendência de Desempenho por Direção de Resposta",
+    subtitle = "Linhas cinzas: voluntários individuais · Linha colorida: média · Faixa: IC 95%",
+    x        = "Parâmetro de regularização c",
+    y        = expression(Delta * "LL-CV"),
+    caption  = "Média sobre todos os voluntários. IC 95% calculado via distribuição t de Student."
+  ) +
+  tema_fapesp
+
+# -----------------------------------------------------------------------------
+# 5. SALVAR EM ALTA RESOLUÇÃO
+# -----------------------------------------------------------------------------
+ggsave(
+  file.path(figures_dir, "fig_tendencia_c0_geral.png"),
+  plot   = p_geral,
+  width  = 7, height = 4.5, dpi = 300, bg = "white"
+)
+
+ggsave(
+  file.path(figures_dir, "fig_tendencia_c0_facet.png"),
+  plot   = p_facet,
+  width  = 10, height = 4.5, dpi = 300, bg = "white"
+)
+
+message("Figuras salvas em: ", figures_dir)
+
+# -----------------------------------------------------------------------------
+# 6. VISUALIZAR NO RSTUDIO
+# -----------------------------------------------------------------------------
+print(p_geral)
+print(p_facet)
+```
+
+
+
+```{r}
+# ==========================================================
+# TABELA CONSISTENTE COM O GRÁFICO
+# (usa exatamente a mesma lógica do gráfico enviado)
+# ==========================================================
+
+if (!require("pacman")) install.packages("pacman")
+pacman::p_load(tidyverse, kableExtra)
+
+# ----------------------------------------------------------
+# 1. Ler dados
+# ----------------------------------------------------------
+dados <- read.csv(
+complexity_csv
+)
+
+dados$c0 <- as.numeric(dados$c0)
+dados$k_max <- as.numeric(dados$k_max)
+dados$LL_CV_MEAN <- as.numeric(dados$LL_CV_MEAN)
+
+# ----------------------------------------------------------
+# 2. MESMA LÓGICA DO GRÁFICO
+# Para cada (ID, Variavel, c0):
+# pega o melhor LL_CV_MEAN
+# ----------------------------------------------------------
+
+dados_best <- dados %>%
+  group_by(ID, Variavel, k_max, c0) %>%
+  summarise(
+    Melhor_LL = max(LL_CV_MEAN, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+# ----------------------------------------------------------
+# 3. Delta relativo ao menor c0 (= baseline)
+# dentro de cada (ID, Variavel, k_max)
+# ----------------------------------------------------------
+
+dados_delta <- dados_best %>%
+  group_by(ID, Variavel, k_max) %>%
+  mutate(
+    melhor_grupo = max(Melhor_LL, na.rm = TRUE),
+    Delta_LL = melhor_grupo - Melhor_LL
+  ) %>%
+  ungroup()
+# ----------------------------------------------------------
+# 4. Média dos deltas por (k_max, c0)
+# ----------------------------------------------------------
+
+tabela <- dados_delta %>%
+  group_by(k_max, c0) %>%
+  summarise(
+    Delta_LL = mean(Delta_LL, na.rm = TRUE),
+    .groups = "drop"
+  ) %>%
+  mutate(
+    Delta_LL = round(Delta_LL, 4)
+  ) %>%
+  pivot_wider(
+    names_from = c0,
+    values_from = Delta_LL
+  ) %>%
+  arrange(k_max)
+
+# ----------------------------------------------------------
+# 5. Linha final = média geral
+# ----------------------------------------------------------
+
+linha_final <- tabela %>%
+  summarise(
+    k_max = "MÉDIA",
+    across(-k_max, ~round(mean(.x, na.rm = TRUE), 4))
+  )
+
+tabela_final <- bind_rows(
+  tabela %>% mutate(k_max = as.character(k_max)),
+  linha_final
+)
+
+# ----------------------------------------------------------
+# 6. Tabela bonita
+# ----------------------------------------------------------
+
+tabela_final %>%
+  kbl(
+    caption = "ΔLL por k e c",
+    align = "c"
+  ) %>%
+  kable_classic(full_width = FALSE, html_font = "Arial") %>%
+  row_spec(nrow(tabela_final), bold = TRUE, background = "#D9EDF7") %>%
+  column_spec(2:ncol(tabela_final), bold = TRUE)
+```
+
+
+```{r}
+unique(colnames(df))
+# ==========================================================
+# TABELA ANÁLOGA USANDO AIC_CV_MEAN E BIC_CV_MEAN
+# (menor = melhor)
+# mesma lógica da sua tabela de Delta LL
+# ==========================================================
+
+if (!require("pacman")) install.packages("pacman")
+pacman::p_load(tidyverse, kableExtra)
+
+# ----------------------------------------------------------
+# 1. Ler dados
+# ----------------------------------------------------------
+dados <- read.csv(
+complexity_csv
+)
+
+dados$c0 <- as.numeric(dados$c0)
+dados$k_max <- as.numeric(dados$k_max)
+dados$AIC_CV_MEAN <- as.numeric(dados$AIC_CV_MEAN)
+dados$BIC_CV_MEAN <- as.numeric(dados$BIC_CV_MEAN)
+
+# ==========================================================
+# ====================== AIC ===============================
+# ==========================================================
+
+# ----------------------------------------------------------
+# 2. Melhor AIC por grupo (menor AIC)
+# ----------------------------------------------------------
+
+dados_best_aic <- dados %>%
+  group_by(ID, Variavel, k_max, c0) %>%
+  summarise(
+    Melhor_AIC = min(AIC_CV_MEAN, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+# ----------------------------------------------------------
+# 3. Delta relativo ao melhor grupo
+# ----------------------------------------------------------
+
+dados_delta_aic <- dados_best_aic %>%
+  group_by(ID, Variavel, k_max) %>%
+  mutate(
+    melhor_grupo = min(Melhor_AIC, na.rm = TRUE),
+    Delta_AIC = Melhor_AIC - melhor_grupo
+  ) %>%
+  ungroup()
+
+# ----------------------------------------------------------
+# 4. Tabela final AIC
+# ----------------------------------------------------------
+
+tab_aic <- dados_delta_aic %>%
+  group_by(k_max, c0) %>%
+  summarise(
+    Delta_AIC = mean(Delta_AIC, na.rm = TRUE),
+    .groups = "drop"
+  ) %>%
+  mutate(Delta_AIC = round(Delta_AIC, 4)) %>%
+  pivot_wider(names_from = c0, values_from = Delta_AIC) %>%
+  arrange(k_max)
+
+linha_final_aic <- tab_aic %>%
+  summarise(
+    k_max = "MÉDIA",
+    across(-k_max, ~round(mean(.x, na.rm = TRUE), 4))
+  )
+
+tab_aic_final <- bind_rows(
+  tab_aic %>% mutate(k_max = as.character(k_max)),
+  linha_final_aic
+)
+
+tab_aic_final %>%
+  kbl(
+    caption = "ΔAIC_CV_MEAN por k_max e c0 (0 = melhor da linha)",
+    align = "c"
+  ) %>%
+  kable_classic(full_width = FALSE, html_font = "Arial") %>%
+  row_spec(nrow(tab_aic_final), bold = TRUE, background = "#D9EDF7") %>%
+  column_spec(2:ncol(tab_aic_final), bold = TRUE)
+
+# ==========================================================
+# ====================== BIC ===============================
+# ==========================================================
+
+dados_best_bic <- dados %>%
+  group_by(ID, Variavel, k_max, c0) %>%
+  summarise(
+    Melhor_BIC = min(BIC_CV_MEAN, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+dados_delta_bic <- dados_best_bic %>%
+  group_by(ID, Variavel, k_max) %>%
+  mutate(
+    melhor_grupo = min(Melhor_BIC, na.rm = TRUE),
+    Delta_BIC = Melhor_BIC - melhor_grupo
+  ) %>%
+  ungroup()
+
+tab_bic <- dados_delta_bic %>%
+  group_by(k_max, c0) %>%
+  summarise(
+    Delta_BIC = mean(Delta_BIC, na.rm = TRUE),
+    .groups = "drop"
+  ) %>%
+  mutate(Delta_BIC = round(Delta_BIC, 4)) %>%
+  pivot_wider(names_from = c0, values_from = Delta_BIC) %>%
+  arrange(k_max)
+
+linha_final_bic <- tab_bic %>%
+  summarise(
+    k_max = "MÉDIA",
+    across(-k_max, ~round(mean(.x, na.rm = TRUE), 4))
+  )
+
+tab_bic_final <- bind_rows(
+  tab_bic %>% mutate(k_max = as.character(k_max)),
+  linha_final_bic
+)
+
+tab_bic_final %>%
+  kbl(
+    caption = "ΔBIC_CV_MEAN por k_max e c0 (0 = melhor da linha)",
+    align = "c"
+  ) %>%
+  kable_classic(full_width = FALSE, html_font = "Arial") %>%
+  row_spec(nrow(tab_bic_final), bold = TRUE, background = "#FCF8E3") %>%
+  column_spec(2:ncol(tab_bic_final), bold = TRUE)
+```
+
+```{r}
+# ==========================================================
+# PACOTES
+# ==========================================================
+if (!require("pacman")) install.packages("pacman")
+pacman::p_load(tidyverse, kableExtra)
+
+# ==========================================================
+# LEITURA DOS DADOS
+# ==========================================================
+dados <- read.csv(
+  complexity_csv
+)
+
+dados$c0 <- as.numeric(dados$c0)
+dados$LL_CV_MEAN <- as.numeric(dados$LL_CV_MEAN)
+dados$k_max <- as.numeric(dados$k_max)
+
+# ==========================================================
+# TABELA JUSTA:
+# Para cada (ID, Variavel, k_max), escolher o c0 vencedor
+# ==========================================================
+
+tabela_c0 <- dados %>%
+  group_by(ID, Variavel, k_max) %>%
+  slice_max(LL_CV_MEAN, n = 1, with_ties = FALSE) %>%
+  ungroup() %>%
+  count(c0, name = "Vitorias") %>%
+  complete(
+    c0 = sort(unique(dados$c0)),
+    fill = list(Vitorias = 0)
+  ) %>%
+  mutate(
+    Taxa_Vitoria = 100 * Vitorias / sum(Vitorias)
+  ) %>%
+  arrange(c0)
+
+# ==========================================================
+# DESTACAR MELHOR c0
+# ==========================================================
+
+linha_melhor <- which(tabela_c0$Vitorias == max(tabela_c0$Vitorias))[1]
+
+# ==========================================================
+# TABELA FINAL
+# ==========================================================
+
+tabela_c0 %>%
+  kbl(
+    caption = "Taxa de vitória dos valores de c0 (comparação dentro de cada ID, Variável e k_max)",
+    digits = 2,
+    col.names = c("c0", "Vitórias", "Taxa (%)"),
+    align = "c"
+  ) %>%
+  kable_classic(full_width = FALSE, html_font = "Arial") %>%
+  row_spec(
+    linha_melhor,
+    background = "#DFF0D8",
+    bold = TRUE
+  )
+```
+
+
+```{r}
+# ==========================================================
+# TABELA 1: LL_CV_STD
+# (menor = melhor / mais estável entre folds)
+#
+# TABELA 2: Gap_Generalizacao
+# (menor = melhor / menor overfitting)
+#
+# Mesma lógica das tabelas anteriores:
+# Para cada ID + Variavel + k_max + c0:
+# pega o melhor valor disponível
+# depois compara dentro do grupo
+# ==========================================================
+
+if (!require("pacman")) install.packages("pacman")
+pacman::p_load(tidyverse, kableExtra)
+
+# ----------------------------------------------------------
+# 1. Ler dados
+# ----------------------------------------------------------
+dados <- read.csv(
+complexity_csv
+)
+
+dados$c0 <- as.numeric(dados$c0)
+dados$k_max <- as.numeric(dados$k_max)
+dados$LL_CV_STD <- as.numeric(dados$LL_CV_STD)
+dados$Gap_Generalizacao <- as.numeric(dados$Gap_Generalizacao)
+
+# ==========================================================
+# FUNÇÃO GERAL (para métricas onde MENOR = MELHOR)
+# ==========================================================
+
+montar_tabela_delta <- function(base, coluna_valor, nome_saida){
+
+  # melhor valor por grupo
+  dados_best <- base %>%
+    group_by(ID, Variavel, k_max, c0) %>%
+    summarise(
+      valor = min(.data[[coluna_valor]], na.rm = TRUE),
+      .groups = "drop"
+    )
+
+  # delta relativo ao melhor c0 local
+  dados_delta <- dados_best %>%
+    group_by(ID, Variavel, k_max) %>%
+    mutate(
+      melhor_grupo = min(valor, na.rm = TRUE),
+      delta = valor - melhor_grupo
+    ) %>%
+    ungroup()
+
+  # tabela resumida
+  tabela <- dados_delta %>%
+    group_by(k_max, c0) %>%
+    summarise(
+      delta = mean(delta, na.rm = TRUE),
+      .groups = "drop"
+    ) %>%
+    mutate(delta = round(delta, 4)) %>%
+    pivot_wider(
+      names_from = c0,
+      values_from = delta
+    ) %>%
+    arrange(k_max)
+
+  linha_final <- tabela %>%
+    summarise(
+      k_max = "MÉDIA",
+      across(-k_max, ~round(mean(.x, na.rm = TRUE), 4))
+    )
+
+  bind_rows(
+    tabela %>% mutate(k_max = as.character(k_max)),
+    linha_final
+  )
+}
+
+# ==========================================================
+# TABELA LL_CV_STD
+# ==========================================================
+
+tab_std <- montar_tabela_delta(
+  dados,
+  "LL_CV_STD",
+  "LL_CV_STD"
+)
+
+tab_std %>%
+  kbl(
+    caption = "ΔLL_CV_STD por k_max e c0 (0 = menor variabilidade da linha)",
+    align = "c"
+  ) %>%
+  kable_classic(full_width = FALSE, html_font = "Arial") %>%
+  row_spec(nrow(tab_std), bold = TRUE, background = "#D9EDF7") %>%
+  column_spec(2:ncol(tab_std), bold = TRUE)
+
+# ==========================================================
+# TABELA GAP GENERALIZAÇÃO
+# ==========================================================
+
+tab_gap <- montar_tabela_delta(
+  dados,
+  "Gap_Generalizacao",
+  "Gap_Generalizacao"
+)
+
+tab_gap %>%
+  kbl(
+    caption = "ΔGap_Generalizacao por k_max e c0 (0 = menor gap da linha)",
+    align = "c"
+  ) %>%
+  kable_classic(full_width = FALSE, html_font = "Arial") %>%
+  row_spec(nrow(tab_gap), bold = TRUE, background = "#FCF8E3") %>%
+  column_spec(2:ncol(tab_gap), bold = TRUE)
+```
+
+```{r}
+# ==========================================================
+# TABELA: Score_CV_MEAN por k_max e c0
+#
+# Objetivo:
+# avaliar se penalização excessiva piora o score global
+#
+# Assumindo:
+# MAIOR Score_CV_MEAN = melhor
+# (se no seu sistema for inverso, me avise)
+# ==========================================================
+
+if (!require("pacman")) install.packages("pacman")
+pacman::p_load(tidyverse, kableExtra)
+
+# ----------------------------------------------------------
+# 1. Ler dados
+# ----------------------------------------------------------
+dados <- read.csv(
+complexity_csv
+)
+
+dados$c0 <- as.numeric(dados$c0)
+dados$k_max <- as.numeric(dados$k_max)
+dados$Score_CV_MEAN <- as.numeric(dados$Score_CV_MEAN)
+
+# ==========================================================
+# 2. Melhor Score por grupo
+# Para cada ID + Variavel + k_max + c0
+# ==========================================================
+
+dados_best <- dados %>%
+  group_by(ID, Variavel, k_max, c0) %>%
+  summarise(
+    Melhor_Score = max(Score_CV_MEAN, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+# ==========================================================
+# 3. Delta relativo ao melhor c0 local
+# ==========================================================
+
+dados_delta <- dados_best %>%
+  group_by(ID, Variavel, k_max) %>%
+  mutate(
+    melhor_grupo = max(Melhor_Score, na.rm = TRUE),
+    Delta_Score = melhor_grupo - Melhor_Score
+  ) %>%
+  ungroup()
+
+# ==========================================================
+# 4. Média dos deltas por (k_max, c0)
+# ==========================================================
+
+tabela <- dados_delta %>%
+  group_by(k_max, c0) %>%
+  summarise(
+    Delta_Score = mean(Delta_Score, na.rm = TRUE),
+    .groups = "drop"
+  ) %>%
+  mutate(
+    Delta_Score = round(Delta_Score, 4)
+  ) %>%
+  pivot_wider(
+    names_from = c0,
+    values_from = Delta_Score
+  ) %>%
+  arrange(k_max)
+
+# ==========================================================
+# 5. Linha final = média geral
+# ==========================================================
+
+linha_final <- tabela %>%
+  summarise(
+    k_max = "MÉDIA",
+    across(-k_max, ~round(mean(.x, na.rm = TRUE), 4))
+  )
+
+tabela_final <- bind_rows(
+  tabela %>% mutate(k_max = as.character(k_max)),
+  linha_final
+)
+
+# ==========================================================
+# 6. Tabela bonita
+# ==========================================================
+
+tabela_final %>%
+  kbl(
+    caption = "ΔScore_CV_MEAN por k_max e c0 (0 = melhor score da linha)",
+    align = "c"
+  ) %>%
+  kable_classic(full_width = FALSE, html_font = "Arial") %>%
+  row_spec(
+    nrow(tabela_final),
+    bold = TRUE,
+    background = "#D9EDF7"
+  ) %>%
+  column_spec(2:ncol(tabela_final), bold = TRUE)
+```
+
+```{r}
+# ==========================================================
+# TABELA: Penalização média por k_max e c0
+#
+# Penalização definida por:
+#   - c0 * 2^(k_escolhido) * log_base(k_escolhido)(n)
+#
+# onde:
+#   n = N_Treino
+#
+# Para comparação usamos magnitude positiva:
+#   Pen = c0 * 2^k * log_k(n)
+#
+# (quanto maior, mais severa a penalização)
+# ==========================================================
+
+if (!require("pacman")) install.packages("pacman")
+pacman::p_load(tidyverse, kableExtra)
+
+# ----------------------------------------------------------
+# 1. Ler dados
+# ----------------------------------------------------------
+dados <- read.csv(
+complexity_csv
+)
+
+dados$c0 <- as.numeric(dados$c0)
+dados$k_max <- as.numeric(dados$k_max)
+dados$k_escolhido <- as.numeric(dados$k_escolhido)
+dados$N_Treino <- as.numeric(dados$N_Treino)
+
+# ----------------------------------------------------------
+# 2. Função log em base k
+# ----------------------------------------------------------
+log_base <- function(x, base){
+  log(x) / log(base)
+}
+
+# ----------------------------------------------------------
+# 3. Calcular penalização
+# cuidado com k = 1 (log base 1 indefinido)
+# para k=1 usamos penalização = 0
+# ----------------------------------------------------------
+
+dados <- dados %>%
+  mutate(
+    Penalizacao = case_when(
+      is.na(k_escolhido) ~ NA_real_,
+      k_escolhido <= 1 ~ 0,
+      TRUE ~ c0 * (2^k_escolhido) * log_base(N_Treino, k_escolhido)
+    )
+  )
+
+# ==========================================================
+# 4. Média da penalização por (k_max, c0)
+# ==========================================================
+
+tabela <- dados %>%
+  group_by(k_max, c0) %>%
+  summarise(
+    Penalizacao_Media = mean(Penalizacao, na.rm = TRUE),
+    .groups = "drop"
+  ) %>%
+  mutate(
+    Penalizacao_Media = round(Penalizacao_Media, 4)
+  ) %>%
+  pivot_wider(
+    names_from = c0,
+    values_from = Penalizacao_Media
+  ) %>%
+  arrange(k_max)
+
+# ==========================================================
+# 5. Linha final = média geral
+# ==========================================================
+
+linha_final <- tabela %>%
+  summarise(
+    k_max = "MÉDIA",
+    across(-k_max, ~round(mean(.x, na.rm = TRUE), 4))
+  )
+
+tabela_final <- bind_rows(
+  tabela %>% mutate(k_max = as.character(k_max)),
+  linha_final
+)
+
+# ==========================================================
+# 6. Tabela bonita
+# ==========================================================
+
+tabela_final %>%
+  kbl(
+    caption = "Penalização média por k_max e c0 (maior = penalização mais severa)",
+    align = "c"
+  ) %>%
+  kable_classic(full_width = FALSE, html_font = "Arial") %>%
+  row_spec(
+    nrow(tabela_final),
+    bold = TRUE,
+    background = "#D9EDF7"
+  ) %>%
+  column_spec(2:ncol(tabela_final), bold = TRUE)
+```

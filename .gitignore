@@ -1,0 +1,36 @@
+# Ignorar histórico bruto
+data/history/
+
+# Arquivos temporários
+*.log
+.DS_Store
+Thumbs.db
+# Dados
+data/
+*.csv
+*.xlsx
+*.parquet
+*.db
+
+# Ambiente
+.env
+venv/
+
+# Python
+__pycache__/
+.ipynb_checkpoints/
+
+# Sistema
+.DS_Store
+
+# Ignora tudo em results
+results/*
+
+# Mantém Graphics
+!results/Graphics/
+
+# Mantém conteúdo interno de Graphics
+!results/Graphics/**
+# Cache
+*cache/
+*.pkl
