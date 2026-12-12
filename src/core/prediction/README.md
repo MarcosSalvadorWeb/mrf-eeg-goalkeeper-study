@@ -1,36 +1,27 @@
-# Prediction
+# Predição
 
-Esta pasta contem o pipeline de predicao probabilistica do projeto.
+Pipeline que transforma tabelas de vizinhanças estimadas em previsões probabilísticas e comparações estatísticas.
 
-## Arquivos Principais
+## Componentes
 
-- `config.py`: constantes, caminhos, dataclasses e configuracao global do pipeline.
-- `binary_models.py`: modelos e wrappers para alvos binarios.
-- `multiclass_models.py`: modelos e composicoes para `gk_ch`.
-- `metrics.py`: metricas probabilisticas, calibracao e analise por observacao.
-- `statistical_tests.py`: testes de permutacao, comparacoes pareadas e inferencia.
-- `pipeline.py`: orquestrador principal do fluxo de predicao.
-- `pvalue_gk_ch.R` e `pvalue_gk_ch2.R`: analises estatisticas complementares em R para o alvo multiclasse.
+| Arquivo | Papel |
+| --- | --- |
+| `config.py` | Parâmetros, caminhos e configuração dos experimentos |
+| `binary_models.py` | Modelos e rotinas para alvos binários |
+| `multiclass_models.py` | Modelos para alvos multiclasse |
+| `metrics.py` | Métricas probabilísticas e calibração |
+| `statistical_tests.py` | Comparações pareadas e testes por permutação |
+| `pipeline.py` | Coordena leitura, ajuste, avaliação e gravação das saídas |
+| `pvalue_gk_ch*.R` | Análises complementares em R para o alvo multiclasse |
 
-## Saidas Relacionadas
+Guias de configuração e interpretação: [configuração](guia_configuracao.md), [modelos binários](guia_modelos_binarios.md), [modelos multiclasse](guia_modelos_multiclasse.md), [métricas](guia_metricas.md) e [testes estatísticos](guia_testes_estatisticos.md). Os arquivos auxiliares de p-valores em R estão descritos em [guia_pvalues_r.md](guia_pvalues_r.md).
 
-Os resultados consolidados versionados desta camada estao em:
+## Como executar
 
-- `results/Prediction_Tests/`
+Na raiz do repositório, consulte as opções do pipeline:
 
-O pipeline tambem reconhece caminhos em:
+```bash
+(cd src/core/prediction && python pipeline.py --help)
+```
 
-- `data/Test/`
-- `data/metrics/Estimação/`
-
-para carregar tabelas de vizinhanca previamente estimadas.
-
-## Observacao de Nomenclatura
-
-Esta camada usa aliases em ingles para parte dos targets:
-
-- `bin_left` <-> `bin_esquerda`
-- `bin_center` <-> `bin_meio`
-- `bin_right` <-> `bin_direita`
-
-Os detalhes de cada modulo estao nos `README`s especificos desta pasta.
+O pipeline lê resultados de seleção e dados configurados localmente. Verifique caminhos, nomes de colunas e alvos no `config.py` e no guia de configuração antes de executar uma análise. As saídas são gravadas nos diretórios especificados na configuração; não inclua resultados linha a linha no repositório público.

@@ -1,20 +1,13 @@
-# Validation
+# Validação
 
-Esta pasta contem rotinas de validacao metodologica e estatistica do projeto.
+Rotinas de diagnóstico temporal e de comparação entre modelos completos e reduzidos às vizinhanças MRF.
 
-## Arquivos
+| Arquivo | Função | Guia |
+| --- | --- | --- |
+| `ACF.py` | Examina autocorrelação e propriedades temporais dos alvos | [Autocorrelação](guia_autocorrelacao.md) |
+| `ESTABILIDADE.py` | Compara desempenho e ajuste de versões completas/reduzidas | [Estabilidade](guia_estabilidade.md) |
+| `Suficiencia.py` | Analisa suficiência da vizinhança selecionada | [Suficiência](guia_suficiencia.md) |
 
-- `ACF.py`: analise temporal dos alvos binarios.
-- `ESTABILIDADE.py`: comparacao entre Full Brain e vizinhanca MRF.
-- `Suficiencia.py`: analise de suficiencia da vizinhanca selecionada.
+## Execução
 
-## Documentacao Local
-
-- `README_ACF.md`
-- `README_Estabilidade.md`
-- `README_Suficiência.md`
-
-## Estado dos Fluxos
-
-- `ACF.py` e `ESTABILIDADE.py` refletem melhor a estrutura atual do repositorio.
-- `Suficiencia.py` preserva sinais de fluxo legado e deve ser lido com mais cautela, especialmente por depender de imports e componentes que nao aparecem mais nesta arvore com a mesma organizacao.
+Leia o guia correspondente antes de executar. As rotinas esperam dados e resultados de estimação locais; configure os caminhos no script/configuração e não armazene arquivos de participantes no repositório público. As verificações de software estão em [`tests/`](../../../tests/) e são descritas em [`docs/testes.md`](../../../docs/testes.md).

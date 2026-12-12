@@ -157,7 +157,7 @@ def plotar_scatter_probs(prob_full: np.ndarray, prob_viz: np.ndarray, target: st
 # PIPELINE PRINCIPAL (EXPERIMENTO)
 # =========================================================
 
-def executar_experimento_suficiencia(vol_ids: Union[str, List[str]] = ("vol55",)) -> None:
+def executar_experimento_suficiencia(vol_ids: Union[str, List[str]] = ()) -> None:
     """
     Executa a validação de suficiência para uma lista de voluntários.
 
@@ -326,9 +326,4 @@ def executar_experimento_suficiencia(vol_ids: Union[str, List[str]] = ("vol55",)
 # =========================================================
 
 if __name__ == "__main__":
-    voluntarios_experimentais = [
-        "vol04", "vol55", "vol43", "vol09", "vol05",
-        "vol06", "vol11", "vol12", "vol56", "vol57",
-        "vol58", "vol47"
-    ]
-    executar_experimento_suficiencia(voluntarios_experimentais)
+    executar_experimento_suficiencia()

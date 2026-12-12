@@ -404,7 +404,12 @@ def construir_parser_argumentos() -> argparse.ArgumentParser:
             "A estrutura final e escolhida pelo score no treino completo."
         )
     )
-    parser.add_argument("--voluntarios", nargs="+", default=list(VOLUNTARIOS_EXPERIMENTO))
+    parser.add_argument(
+        "--voluntarios",
+        nargs="+",
+        required=True,
+        help="IDs configurados localmente para a análise (não são distribuídos com o repositório).",
+    )
     parser.add_argument("--variaveis", nargs="+", default=list(ALVOS_BINARIOS))
     parser.add_argument("--c0", type=float, default=0.3)
     parser.add_argument("--k-min", type=int, default=1)

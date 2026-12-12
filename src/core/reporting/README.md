@@ -1,16 +1,8 @@
-# Reporting
+# Relatórios em R Markdown
 
-Esta pasta reune artefatos em R Markdown usados para consolidar tabelas e figuras em relatorios.
+Esta pasta contém documentos `.Rmd` usados para organizar análises e produzir tabelas/figuras a partir de resultados que já foram gerados.
 
-## Arquivos
+- `analise_estabilidade.Rmd`: consolida análises relacionadas à estabilidade dos modelos.
+- `graficos.Rmd`: organiza gráficos do projeto.
 
-- `graphicos.Rmd`: composicao de graficos finais do projeto.
-- `ANALISE_ESTABILIDADE.Rmd`: consolidacao de resultados da validacao de estabilidade.
-
-## Dependencias
-
-Esses documentos dependem de arquivos previamente gerados em `results/` e, em alguns casos, em `data/`.
-
-## Observacao
-
-Os `.Rmd` nao sao o pipeline primario de geracao de resultados; eles ficam na camada de apresentacao e relatorio.
+Os documentos dependem de resultados locais e podem conter caminhos específicos do ambiente de pesquisa. Ajuste-os antes de renderizar. Os PDFs e tabelas agregadas públicos estão em `docs/` e `results/`; estes documentos R não baixam dados nem criam uma cópia pública dos dados de participantes.

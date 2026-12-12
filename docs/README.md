@@ -1,7 +1,12 @@
 # Documentação
 
-- [Resultados agregados e resumo do relatório final](RESULTADOS.md)
-- [Guia de testes e verificações](TESTES.md)
-- [Testes estatísticos implementados](relatorio_testes_estatisticos.md)
+Esta pasta contém a documentação de uso e interpretação do projeto.
 
-O relatório científico final e o relatório parcial foram consultados localmente para compor o resumo público. Os documentos integrais não foram copiados para este repositório.
+| Documento | Conteúdo |
+| --- | --- |
+| [Relatório de resultados](relatorio_resultados.md) | Tabelas agregadas, figuras e síntese do relatório científico final |
+| [Testes automatizados](testes.md) | Comandos para validar código e executar a suíte |
+| [Relatório técnico de testes estatísticos](relatorio_testes_estatisticos.md) | Métodos estatísticos presentes nas rotinas analíticas |
+| [Materiais SIICUSP](siicusp/README.md) | Pôster, resumo, slides e vídeo da apresentação |
+
+Os relatórios científicos integrais e os arquivos individuais continuam na área privada de pesquisa. Este repositório publica o resumo tabular agregado indicado no relatório de resultados.

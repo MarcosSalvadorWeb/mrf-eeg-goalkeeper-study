@@ -1,19 +1,21 @@
-# Structure Selection
+# Seleção de estrutura
 
-Esta pasta concentra os scripts de selecao estrutural do MRF binario.
+Scripts para selecionar vizinhanças de modelos MRF direcionais e estudar como a complexidade (`k_max`) afeta os resultados.
 
 ## Arquivos
 
-- `Estimation.py`: estima vizinhancas MRF em lote e salva tabelas de modelos, metricas e predicoes.
-- `Complexity.py`: compara o efeito de diferentes limites `k_max` sobre desempenho e complexidade.
-- `README_ESTIMATION.md`: guia do fluxo de estimacao em lote.
-- `README_COMPLEXIDADE.md`: guia da analise de complexidade.
+- `Estimation.py`: executa estimação de vizinhanças para alvos e voluntários configurados e grava tabelas de saída.
+- `Complexity.py`: compara configurações de complexidade e resume resultados de validação.
+- [Guia de estimação](guia_estimacao.md): argumentos, fluxo de entrada e saídas.
+- [Guia de complexidade](guia_complexidade.md): parâmetros e interpretação da análise.
 
-## Saidas Relacionadas
+## Uso
 
-- `data/Test/` quando a estimacao e executada com a configuracao usada neste repositorio.
-- `results/Complexity_Analysis/` para os artefatos consolidados versionados da analise de complexidade.
+Execute da raiz do projeto para que os imports `core.*` funcionem:
 
-## Observacao
+```bash
+PYTHONPATH=src python src/core/structure_selection/Estimation.py --help
+PYTHONPATH=src python src/core/structure_selection/Complexity.py --help
+```
 
-Os scripts aceitam parametros de saida; portanto, o caminho versionado no repositorio pode nao ser o mesmo do default atual do codigo.
+Os dados de EEG e comportamento precisam estar disponíveis localmente e os caminhos devem ser ajustados na configuração do projeto. Os scripts não baixam nem incluem esses dados.

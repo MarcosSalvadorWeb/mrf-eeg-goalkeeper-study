@@ -42,28 +42,7 @@ from sklearn.model_selection import TimeSeriesSplit
 
 EPS = 1e-12
 ALVOS_BINARIOS = ("bin_esquerda", "bin_meio", "bin_direita")
-VOLUNTARIOS_EXPERIMENTO = [
-    "vol04"
-    # "vol43",
-    # "vol55",
-    # "vol09",
-    # "vol05",
-    # "vol06",
-    # "vol47",
-    # "vol48",
-    # "vol50",
-    # "vol51",
-    # "vol52",
-    # "vol54",
-    # "vol56",
-    # "vol57",
-    # "vol58",
-    # "vol11",
-    # "vol12",
-    # "vol44",
-    # "vol45",
-    # "vol46",
-]
+VOLUNTARIOS_EXPERIMENTO: List[str] = []
 GRADE_C0_BASE = np.array([0.3], dtype=float)
 GAP_VALIDACAO_CRUZADA = 40
 
@@ -77,7 +56,9 @@ def gerar_grade_c0(fator: float = 1.0) -> List[float]:
 class Configuracao:
     """Armazena a configuracao compartilhada do core."""
 
-    CAMINHO_DADOS: str = "/home/marcos_junior/FapespIC/data/raw/processed_data/"
+    CAMINHO_DADOS: str = str(
+        Path(__file__).resolve().parents[2] / "data" / "raw" / "processed_data"
+    )
     CAMINHO_SAIDA: str = "./data/Test"
 
     RT_MINIMO: float = 0.2

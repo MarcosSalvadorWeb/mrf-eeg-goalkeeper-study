@@ -1,21 +1,13 @@
-# Codigo-Fonte
+# Código-fonte
 
-Esta pasta reune os modulos analiticos do projeto.
+O código analítico do projeto está em `core/`. Os módulos são organizados por etapa para facilitar leitura e execução.
 
-## Estrutura
+| Pasta/arquivo | Responsabilidade |
+| --- | --- |
+| [`core/Core.py`](core/Core.py) | Leitura e preparação dos dados, alvos binários e componentes comuns do MRF |
+| [`core/structure_selection/`](core/structure_selection/README.md) | Seleção de vizinhança e análise de complexidade |
+| [`core/prediction/`](core/prediction/README.md) | Predição probabilística e testes estatísticos |
+| [`core/validation/`](core/validation/README.md) | Diagnósticos temporais e validação metodológica |
+| [`core/reporting/`](core/reporting/README.md) | Relatórios e figuras em R Markdown |
 
-### `core/`
-
-Nucleo do repositorio. Contem:
-
-- `Core.py`: biblioteca compartilhada para carga de dados, MRF binario e selecao estrutural.
-- `structure_selection/`: scripts de estimacao e analise de complexidade.
-- `prediction/`: pipeline de predicao probabilistica e testes estatisticos.
-- `validation/`: analises de ACF, estabilidade e suficiencia.
-- `reporting/`: R Markdown para relatorios.
-
-## Observacoes
-
-- a maior parte dos scripts foi escrita para ser executada a partir do proprio diretorio ou da raiz do projeto; caminhos relativos importam.
-- coexistem modulos mais recentes e trechos legados. Os `README`s locais indicam o status e o papel de cada bloco.
-- `__pycache__/` nao faz parte da documentacao funcional do projeto.
+Os programas esperam entradas de pesquisa locais. Consulte cada guia antes de execução e o [guia de instalação e uso](../README.md#instalação) na raiz do projeto.
