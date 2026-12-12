@@ -4,6 +4,15 @@ venv/
 __pycache__/
 *.py[cod]
 
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
 # Local editor and runtime state
 .vscode/
 .idea/workspace.xml
@@ -21,6 +30,12 @@ Thumbs.db
 /data/raw/
 /data/metrics/
 /data/Test/
+**/predicoes_modelos.csv
+**/predictions_per_participant.csv
+**/participant_predictions.csv
+**/individual_predictions.csv
+**/ROC_*.png
+/results/Graphics/roc/
 /results/Stability_Tests/pointwise/
 /results/Stability_Tests/bootstrap/
 /results/Stability_Tests/report/

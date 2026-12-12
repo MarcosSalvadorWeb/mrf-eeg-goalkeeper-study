@@ -6,7 +6,7 @@
 
 [Relatório científico final](docs/relatorios/relatorio_final_sintese.md) · [Resultados](docs/relatorio_resultados.md) · [Código](src/README.md) · [Apresentação no SIICUSP](docs/siicusp/README.md)
 
-[![Testes automatizados](https://github.com/MarcosSalvadorWeb/-MarcosSalvador--FAPESP-IC/actions/workflows/tests.yml/badge.svg)](https://github.com/MarcosSalvadorWeb/-MarcosSalvador--FAPESP-IC/actions/workflows/tests.yml)
+[![Testes automatizados](https://github.com/MarcosSalvadorWeb/mrf-eeg-goalkeeper-study/actions/workflows/tests.yml/badge.svg)](https://github.com/MarcosSalvadorWeb/mrf-eeg-goalkeeper-study/actions/workflows/tests.yml)
 
 ## A pesquisa
 
@@ -76,8 +76,8 @@ Agradecemos ao **CEPiX/NeuroMat** pela infraestrutura física e computacional e 
 ## Uso do código
 
 ```bash
-git clone https://github.com/MarcosSalvadorWeb/-MarcosSalvador--FAPESP-IC.git
-cd -MarcosSalvador--FAPESP-IC
+git clone https://github.com/MarcosSalvadorWeb/mrf-eeg-goalkeeper-study.git
+cd mrf-eeg-goalkeeper-study
 python3 -m venv .venv
 source .venv/bin/activate
 python3 -m pip install -r requirements.txt

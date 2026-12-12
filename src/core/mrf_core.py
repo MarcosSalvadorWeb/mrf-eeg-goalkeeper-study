@@ -21,8 +21,8 @@ Escopo desta versao:
 from __future__ import annotations
 
 import hashlib
+import json
 import os
-import pickle
 from dataclasses import dataclass
 from itertools import combinations
 from pathlib import Path
@@ -125,24 +125,31 @@ class GerenciadorCache:
         if self.habilitado:
             self.dir_combinacoes.mkdir(parents=True, exist_ok=True)
 
-    def _carregar_pickle(self, caminho: Path):
-        """Carrega um objeto em pickle, retornando `None` em caso de falha."""
+    def _carregar_cache(self, caminho: Path) -> Optional[List[Tuple[int, ...]]]:
+        """Carrega combinacoes serializadas em JSON sem executar dados do cache."""
         if not self.habilitado or not caminho.exists():
             return None
         try:
-            with caminho.open("rb") as arquivo:
-                return pickle.load(arquivo)
+            with caminho.open("r", encoding="utf-8") as arquivo:
+                dados = json.load(arquivo)
+            if not isinstance(dados, list) or any(
+                not isinstance(combinacao, list)
+                or any(type(indice) is not int for indice in combinacao)
+                for combinacao in dados
+            ):
+                return None
+            return [tuple(combinacao) for combinacao in dados]
         except Exception:
             return None
 
-    def _salvar_pickle(self, caminho: Path, obj) -> None:
-        """Persiste um objeto em pickle usando escrita atomica simples."""
+    def _salvar_cache(self, caminho: Path, combinacoes: List[Tuple[int, ...]]) -> None:
+        """Persiste combinacoes em JSON usando escrita atomica simples."""
         if not self.habilitado:
             return
         caminho_tmp = caminho.with_suffix(".tmp")
         try:
-            with caminho_tmp.open("wb") as arquivo:
-                pickle.dump(obj, arquivo, protocol=pickle.HIGHEST_PROTOCOL)
+            with caminho_tmp.open("w", encoding="utf-8") as arquivo:
+                json.dump(combinacoes, arquivo, separators=(",", ":"))
             os.replace(caminho_tmp, caminho)
         except Exception:
             try:
@@ -157,12 +164,12 @@ class GerenciadorCache:
             f"k={k}|eletrodos={tuple(eletrodos)}".encode("utf-8"),
             digest_size=16,
         ).hexdigest()
-        caminho = self.dir_combinacoes / f"comb_{chave}.pkl"
-        combinacoes = self._carregar_pickle(caminho)
+        caminho = self.dir_combinacoes / f"comb_{chave}.json"
+        combinacoes = self._carregar_cache(caminho)
         if combinacoes is not None:
             return combinacoes
         combinacoes = list(combinations(eletrodos, k))
-        self._salvar_pickle(caminho, combinacoes)
+        self._salvar_cache(caminho, combinacoes)
         return combinacoes
 
 

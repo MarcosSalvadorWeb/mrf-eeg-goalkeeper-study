@@ -22,6 +22,12 @@ Os caminhos antigos `Core.py`, `Estimation.py`, `Complexity.py`, `ACF.py`, `ESTA
 - `prediction/pvalue_gk_ch.R` e `pvalue_gk_ch2.R` são análises estatísticas auxiliares, documentadas no guia de valores-p. Não são necessárias para executar a estimação das vizinhanças.
 - `prediction/guia_pvalues_r.txt` é um índice curto para o guia Markdown mais completo; não é uma cópia integral nem um módulo executável.
 
+## Segurança e privacidade
+
+- O cache local de combinações de eletrodos usa JSON e valida a estrutura e os tipos carregados. Isso evita desserializar `pickle`, que poderia executar código se um arquivo de cache fosse adulterado. Caches antigos em formato `.pkl` não são reutilizados e serão reconstruídos quando necessários.
+- `.gitignore` cobre configurações locais, chaves/certificados, dados brutos e saídas por participante conhecidas. Antes de publicar alterações, revise também novos formatos e diretórios de saída; regras de ignore não removem arquivos que já estejam versionados.
+- O repositório publica relatórios e tabelas agregadas. Dados EEG brutos, resultados individualizados e apêndices com valores por participante devem permanecer na área privada.
+
 ## Auditoria de referências
 
 Os principais arquivos de seleção, validação, predição e geração de relatórios têm referências nos imports, nos pontos de entrada ou nos guias do projeto. Não encontrei outro módulo de produção sem referências que justificasse removê-lo. A análise de suficiência acima é a única dependência incompleta identificada; ela está marcada como legada e separada do fluxo principal.
@@ -32,6 +38,7 @@ Os principais arquivos de seleção, validação, predição e geração de rela
 - Compilação dos arquivos Python com `compileall`.
 - Opções `--help` verificadas para os pontos de entrada de seleção e complexidade, incluindo os caminhos canônicos e compatíveis.
 - Resolução de imports testada para o núcleo canônico e para o alias `Core.py`.
+- Cache JSON testado quanto à gravação e leitura das combinações.
 - Links relativos da documentação verificados.
 
 Esses checks confirmam importação, sintaxe e interface básica. As análises científicas completas dependem dos dados locais, que não estão no repositório público.
