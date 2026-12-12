@@ -1,0 +1,4 @@
+direcao,n_modelos,k_medio,reducao_dimensional_pct,divergencia_kl_media,delta_acuracia_media,delta_logloss_media,delta_brier_media,diebold_mariano_nao_rejeicao_pct,wilcoxon_nao_rejeicao_pct,razao_verossimilhanca_nao_rejeicao_pct
+Direita,20,1.75,94.53,0.0169,0.0067,-0.0066,-0.0025,85,80,80
+Esquerda,20,2.0,93.75,0.0237,0.0079,-0.0068,-0.0026,80,70,80
+Meio,20,1.85,94.22,0.0235,0.0133,-0.0075,-0.0033,85,75,80

@@ -1,6 +1,6 @@
 ---
 title: "Analise de Estabilidade"
-author: "Marcos Salvador - 15474845"
+author: "Equipe do projeto"
 date: "2026-05-11"
 output:
   html_document:

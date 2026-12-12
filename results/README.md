@@ -1,9 +1,10 @@
-# Resultados publicados
+# Resultados
 
-Este diretório contém apenas materiais agregados selecionados para acompanhar a documentação pública. A tabela CSV e as figuras foram nomeadas em `snake_case` e descritas em seus respectivos diretórios.
+Os resultados públicos estão organizados por tipo e por papel na narrativa científica.
 
-- [Figuras](figures/README.md)
-- [Tabelas](tables/README.md)
-- [Relatório interpretativo](../docs/relatorio_resultados.md)
+- [`INVENTARIO.md`](INVENTARIO.md): catálogo com origem, unidade e leitura de cada artefato.
+- [`figures/`](figures/README.md): mapa de frequência, grafo de recorrência e análises visuais adicionais.
+- [`tables/`](tables/README.md): sínteses estruturais, frequência por direção e tabelas complementares.
+- [`relatório de resultados`](../docs/relatorio_resultados.md): leitura integrada dos achados estruturais.
 
-Arquivos por participante e saídas brutas de execução ficam fora deste pacote.
+Arquivos individuais continuam preservados nas pastas privadas de pesquisa. Este diretório publica consolidações, sem dados linha a linha.

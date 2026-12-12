@@ -1,6 +1,6 @@
 ---
 title: "Graficos"
-author: "Marcos Salvador - 15474845"
+author: "Equipe do projeto"
 date: "2026-04-06"
 output: html_document
 ---

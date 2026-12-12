@@ -1,46 +1,75 @@
-# Relatório de resultados
+# Resultados estruturais das vizinhanças MRF
 
-Este relatório apresenta as medidas agregadas do relatório científico final da iniciação científica. Foram transcritos os valores publicados na tabela de comparação entre o modelo multiclasse One-vs-Rest (OvR) e a referência aleatória. A média e o desvio padrão são calculados sobre 20 voluntários; os valores-p são os informados pelo relatório para a comparação pareada.
+Este relatório reúne os resultados centrais sobre **seleção de vizinhanças, tamanho dos grafos e distribuição topográfica**. Os valores foram conferidos com as tabelas e figuras do relatório científico final. A unidade de análise é a vizinhança estimada para um alvo e um participante; os números abaixo são agregados para os 20 participantes descritos no relatório.
 
-## Desempenho preditivo
+## Síntese por direção
 
-| Medida | Modelo OvR (média ± DP) | Referência aleatória (média ± DP) | Valor-p reportado |
-| --- | ---: | ---: | ---: |
-| ROC AUC | 0,5656 ± 0,0505 | 0,5000 ± 0,0003 | 4,77 × 10⁻⁶ |
-| Acurácia balanceada | 0,5381 ± 0,0341 | 0,5001 ± 0,0002 | 3,41 × 10⁻⁴ |
-| F1 | 0,4121 ± 0,0763 | 0,3523 ± 0,0667 | 6,67 × 10⁻⁵ |
-| Brier (menor é melhor) | 0,3342 ± 0,0263 | 0,3589 ± 0,0204 | 1,34 × 10⁻⁴ |
+| Direção | Casos | `k` médio | Redução dimensional | Eletrodos mais recorrentes na vizinhança |
+| --- | ---: | ---: | ---: | --- |
+| Direita | 20 | 1,75 | 94,53% | CP6, F3, F7 e FT10 (3 ocorrências cada) |
+| Meio | 20 | 1,85 | 94,22% | P7 (4); O1, P3 e T8 (3 cada) |
+| Esquerda | 20 | 2,00 | 93,75% | P7 (4); CP2, O1, Oz e P8 (3 cada) |
 
-O relatório descreve os valores-p como resultados do teste de Wilcoxon pareado. O resumo numérico reflete aquele relatório final; não representa uma nova execução feita a partir deste repositório.
+`k` é o número de eletrodos na vizinhança. A redução dimensional é calculada em relação aos 32 eletrodos candidatos. A média de `k` entre as três direções é aproximadamente **1,87**; o texto de síntese do relatório a arredonda para cerca de 1,85. O valor por direção evita esconder diferenças entre alvos.
 
-## Estrutura das vizinhanças
+### Frequência dos eletrodos selecionados
 
-O relatório final descreve cardinalidade média próxima de 1,85 eletrodos nas vizinhanças unidirecionais e redução dimensional superior a 94%. Para o modelo multiclasse conjunto, informa redução de 86,25% no número de variáveis e retenção de 101,32% da log-verossimilhança do modelo completo. A retenção acima de 100% é uma razão entre ajustes observados; não é uma probabilidade.
+![Frequência dos eletrodos recorrentes por direção](../results/figures/frequencia_eletrodos_por_direcao.png)
 
-## Figuras
+As barras mostram os oito eletrodos mais frequentes por direção. A frequência é o número de vizinhanças, entre 20, em que o eletrodo foi selecionado; ela não é uma medida de intensidade elétrica nem de atividade cerebral.
 
-### Desempenho preditivo agregado
+### Grafo agregado de recorrência
 
-![Comparação agregada do modelo OvR com a referência aleatória em três medidas](../results/figures/desempenho_ovr_vs_acaso.png)
+![Grafo agregado com eletrodos selecionados em pelo menos três de 20 vizinhanças](../results/figures/grafo_consenso_por_direcao.png)
 
-*Resumo visual da tabela do relatório final. Os pontos individuais do gráfico original foram substituídos por médias para manter a apresentação agregada.*
+O diagrama liga cada alvo aos eletrodos que aparecem em pelo menos 3 das 20 vizinhanças daquele alvo. A espessura varia com a recorrência. É uma síntese dos grafos estimados ao longo dos casos, não uma rede individual nem uma afirmação causal.
 
-### Frequência de eletrodos por direção
+### Mapa topográfico do relatório
 
-![Mapa agregado de frequência dos eletrodos selecionados por direção](../results/figures/frequencia_eletrodos_por_direcao.png)
+![Mapa topográfico da frequência de seleção dos eletrodos](../results/figures/frequencia_eletrodos_por_direcao_mapa.png)
 
-*Visualização agregada das seleções registradas nos resultados da pesquisa; não apresenta séries EEG nem identificadores de participantes.*
+O mapa mostra a distribuição espacial dos eletrodos selecionados. Ele complementa a tabela de recorrências: posição no couro cabeludo e frequência de inclusão são aspectos diferentes da estrutura estimada.
 
-### Efeito do parâmetro de regularização
+## Escolha da complexidade
 
-![Perda relativa de desempenho conforme o parâmetro de regularização](../results/figures/efeito_regularizacao_desempenho.png)
+O relatório comparou a penalidade `c` entre 0,1 e 0,5. A tabela apresenta a porcentagem de seleções de cada cardinalidade `k` em cada valor de penalidade.
 
-*Figura exploratória de validação cruzada. Valores menores indicam desempenho mais próximo do melhor valor observado dentro de cada cenário.*
+| `k` selecionado | `c = 0,1` | `c = 0,2` | `c = 0,3` | `c = 0,4` | `c = 0,5` |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 12,50% | 12,92% | 35,83% | 57,71% | 70,83% |
+| 2 | 12,50% | 30,21% | 54,17% | 41,04% | 29,17% |
+| 3 | 12,50% | 46,46% | 10,00% | 1,25% | 0,00% |
+| 4 | 12,50% | 10,42% | 0,00% | 0,00% | 0,00% |
+| 5 | 29,38% | 0,00% | 0,00% | 0,00% | 0,00% |
+| 6 | 20,62% | 0,00% | 0,00% | 0,00% | 0,00% |
+| 7 | 0,00% | 0,00% | 0,00% | 0,00% | 0,00% |
 
-## Arquivos consolidados
+Em `c = 0,3`, todas as vizinhanças ficaram em `k ≤ 3`; 90% tinham um ou dois vizinhos. Esse padrão motivou o uso de `k_max = 3` nas análises direcionais subsequentes. A tabela original em CSV está em [`distribuicao_cardinalidade_por_penalidade.csv`](../results/tables/distribuicao_cardinalidade_por_penalidade.csv).
 
-A tabela CSV acompanha os valores publicados acima e facilita reutilização em análises e gráficos: [`desempenho_ovr_agregado.csv`](../results/tables/desempenho_ovr_agregado.csv). O diretório de resultados inclui um README com a origem e o padrão dos nomes.
+## Diferenças topográficas entre direções
 
-## Fonte e apresentação
+O relatório final descreve uma associação entre a direção e a composição dos eletrodos (teste global de qui-quadrado, `p < 0,001`; tamanho de efeito reportado `ω = 0,6873`). A tabela resume os resíduos padronizados ajustados destacados no texto, com limiar de referência `|z| > 2`.
 
-Os valores foram conferidos com a tabela de desempenho do relatório científico final, mantido na pasta privada de pesquisa. Os documentos de SIICUSP disponíveis publicamente estão em [`siicusp/`](siicusp/). A gravação da apresentação está disponível [no YouTube a partir de 21:30](https://www.youtube.com/watch?v=7AGeL-L34Vc&t=1290s).
+| Direção | Eletrodos destacados | Resíduo ajustado reportado |
+| --- | --- | ---: |
+| Direita | F3 | 2,53 |
+| Direita | FC1, FT9, Cz e CP5 | cerca de 2,05 para o grupo reportado |
+| Meio | T8 | 2,98 |
+| Meio | F8 | 2,42 |
+| Esquerda | CP2 e P8 | cerca de 2,12 para o grupo reportado |
+
+Os resíduos são associações relativas na distribuição de seleções. Eles localizam contrastes no mapa de eletrodos; não indicam que uma região foi “ativada” nem identificam mecanismo neural causal. A tabela transcrita também está em [`associacoes_topograficas_reportadas.csv`](../results/tables/associacoes_topograficas_reportadas.csv).
+
+## Modelo multiclasse por união das vizinhanças
+
+Como etapa estrutural adicional, o relatório reuniu as vizinhanças direcionais para modelar conjuntamente as três respostas. O modelo global usou em média 4,40 eletrodos e reportou redução de 86,25% no número de variáveis. A retenção de log-verossimilhança foi 101,32% na comparação descrita no relatório; esse quociente de ajustes observados não é uma probabilidade.
+
+## Como ler e reproduzir os arquivos
+
+Os dados de EEG e os resultados linha a linha não fazem parte do repositório público. As tabelas públicas aqui são agregadas e vêm de duas fontes: (1) tabelas do relatório científico final e (2) frequência de eletrodos contada a partir das vizinhanças registradas em `Results/frequencia_eletrodos_por_direcao.csv`. A origem, unidade, cobertura e interpretação de cada arquivo estão no [inventário de resultados](../results/INVENTARIO.md).
+
+Para refazer a estimação no seu ambiente, siga o [guia de seleção estrutural](../src/core/structure_selection/README.md), informe os dados autorizados localmente e registre os parâmetros (`c`, `k_min`, `k_max`, divisão temporal) junto às saídas.
+
+## Resultado preditivo complementar
+
+A avaliação multiclasse de predição existe como análise adicional, mas não é o foco desta síntese estrutural. Ela foi mantida separadamente em [Avaliação preditiva complementar](analises_complementares/avaliacao_preditiva.md).
