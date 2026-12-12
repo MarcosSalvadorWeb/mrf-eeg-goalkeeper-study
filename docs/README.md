@@ -1,17 +1,7 @@
-# Docs
+# Documentação
 
-Esta pasta existe como area reservada para documentacao complementar, notas metodologicas e materiais futuros.
+- [Resultados agregados e resumo do relatório final](RESULTADOS.md)
+- [Guia de testes e verificações](TESTES.md)
+- [Testes estatísticos implementados](relatorio_testes_estatisticos.md)
 
-## Estado Atual
-
-- no estado atual do repositorio, a documentacao operacional principal esta distribuida nos `README`s das pastas `src/`, `data/` e `results/`;
-- esta pasta ainda nao contem documentos adicionais versionados alem deste indice.
-
-## Quando Usar Esta Pasta
-
-Faz sentido colocar aqui:
-
-- notas de metodologia;
-- guias de reproducao de experimentos;
-- diagramas;
-- textos de apoio para artigos ou relatorios longos.
+O relatório científico final e o relatório parcial foram consultados localmente para compor o resumo público. Os documentos integrais não foram copiados para este repositório.
