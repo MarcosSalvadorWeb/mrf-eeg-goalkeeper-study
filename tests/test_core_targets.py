@@ -3,9 +3,18 @@ import unittest
 import pandas as pd
 
 from src.core.Core import CarregadorDados
+from src.core.mrf_core import CarregadorDados as CarregadorDadosCanonical
+from src.core.validation.sufficiency import executar_experimento_suficiencia
 
 
 class TargetConstructionTests(unittest.TestCase):
+    def test_legacy_core_import_points_to_canonical_module(self):
+        self.assertIs(CarregadorDados, CarregadorDadosCanonical)
+
+    def test_legacy_sufficiency_explains_missing_dependency(self):
+        with self.assertRaisesRegex(RuntimeError, "Preds"):
+            executar_experimento_suficiencia()
+
     def test_direction_targets_match_gk_codes(self):
         behavior = pd.DataFrame({"gk_ch": [0, 1, 2, 1]})
 

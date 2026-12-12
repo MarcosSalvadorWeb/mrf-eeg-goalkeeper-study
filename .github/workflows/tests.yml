@@ -15,7 +15,9 @@ jobs:
       - run: python -m pip install -r requirements.txt
       - run: MPLCONFIGDIR=/tmp/matplotlib python -m unittest discover -s tests -v
       - run: python -m compileall -q src/core tests
+      - run: PYTHONPATH=src python -m core.structure_selection.estimate_neighborhoods --help
+      - run: PYTHONPATH=src python -m core.structure_selection.analyze_complexity --help
       - run: PYTHONPATH=src python src/core/structure_selection/Estimation.py --help
-      - run: PYTHONPATH=src python src/core/structure_selection/Complexity.py --help
+      - run: PYTHONPATH=src python -c "import core.validation.autocorrelation; import core.validation.stability"
       - run: python pipeline.py --help
         working-directory: src/core/prediction

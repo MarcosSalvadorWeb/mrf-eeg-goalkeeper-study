@@ -5,13 +5,15 @@ As análises de validação científica em `src/core/validation/` são diferente
 Na raiz do projeto, com as dependências instaladas:
 
 ```bash
-MPLCONFIGDIR=/tmp/matplotlib python -m unittest discover -s tests -v
-python -m compileall -q src/core tests
-PYTHONPATH=src python src/core/structure_selection/Estimation.py --help
-PYTHONPATH=src python src/core/structure_selection/Complexity.py --help
-(cd src/core/prediction && python pipeline.py --help)
+MPLCONFIGDIR=/tmp/matplotlib python3 -m unittest discover -s tests -v
+python3 -m compileall -q src/core tests
+PYTHONPATH=src python3 -m core.structure_selection.estimate_neighborhoods --help
+PYTHONPATH=src python3 -m core.structure_selection.analyze_complexity --help
+PYTHONPATH=src python3 src/core/structure_selection/Estimation.py --help
+PYTHONPATH=src python3 -c "import core.validation.autocorrelation; import core.validation.stability"
+(cd src/core/prediction && python3 pipeline.py --help)
 ```
 
-O primeiro comando testa a construção dos alvos direcionais e a validação de entrada. Os demais confirmam que módulos compilam e que os pontos de entrada conseguem carregar e exibir suas opções. Esses checks não executam as análises científicas completas, que dependem dos arquivos de pesquisa mantidos localmente.
+O primeiro comando testa a construção dos alvos direcionais, a validação de entrada e a compatibilidade dos imports antigos. Os demais confirmam compilação, argumentos dos pontos de entrada, imports das rotinas de validação e o carregamento do pipeline. Esses checks não executam as análises científicas completas, que dependem dos arquivos de pesquisa mantidos localmente.
 
 Para a lógica metodológica, consulte os guias em `src/core/validation/` e o [relatório técnico de testes estatísticos](relatorio_testes_estatisticos.md).

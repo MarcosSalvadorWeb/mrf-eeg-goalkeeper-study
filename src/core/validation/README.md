@@ -4,9 +4,9 @@ Rotinas de diagnóstico temporal e de comparação entre modelos completos e red
 
 | Arquivo | Função | Guia |
 | --- | --- | --- |
-| `ACF.py` | Examina autocorrelação e propriedades temporais dos alvos | [Autocorrelação](guia_autocorrelacao.md) |
-| `ESTABILIDADE.py` | Compara desempenho e ajuste de versões completas/reduzidas | [Estabilidade](guia_estabilidade.md) |
-| `Suficiencia.py` | Analisa suficiência da vizinhança selecionada | [Suficiência](guia_suficiencia.md) |
+| `autocorrelation.py` | Examina autocorrelação e propriedades temporais dos alvos | [Autocorrelação](guia_autocorrelacao.md) |
+| `stability.py` | Compara desempenho e ajuste de versões completas/reduzidas | [Estabilidade](guia_estabilidade.md) |
+| `sufficiency.py` | Analisa suficiência da vizinhança selecionada | [Suficiência](guia_suficiencia.md) |
 
 ## Execução
 

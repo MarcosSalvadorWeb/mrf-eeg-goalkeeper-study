@@ -2,7 +2,7 @@
 
 ## Arquivo
 
-Esta documentacao descreve o script [`Estimation.py`](Estimation.py).
+Esta documentacao descreve o script [`estimate_neighborhoods.py`](estimate_neighborhoods.py).
 
 ## Objetivo
 
@@ -12,7 +12,7 @@ Estimar modelos MRF binarios em lote para os alvos:
 - `bin_meio`
 - `bin_direita`
 
-O script usa [`../Core.py`](../Core.py) para carregar dados, selecionar eletrodos, ajustar o MRF empirico e gerar predicoes no conjunto de teste.
+O script usa [`../mrf_core.py`](../mrf_core.py) para carregar dados, selecionar eletrodos, ajustar o MRF empirico e gerar predicoes no conjunto de teste.
 
 ## O Que o Script Faz
 
@@ -59,13 +59,13 @@ Logo:
 Execucao padrao:
 
 ```bash
-python3 src/core/structure_selection/Estimation.py
+python3 src/core/structure_selection/estimate_neighborhoods.py
 ```
 
 Execucao com subconjunto:
 
 ```bash
-python3 src/core/structure_selection/Estimation.py \
+python3 src/core/structure_selection/estimate_neighborhoods.py \
   --voluntarios vol01 vol02 \
   --variaveis bin_esquerda bin_meio bin_direita \
   --c0 0.3 \

@@ -443,7 +443,7 @@ Comparar probabilidades da classe verdadeira entre modelo reduzido aos vizinhos 
 
 ## Localização
 
-- Arquivo: `src/core/validation/ESTABILIDADE.py`
+- Arquivo: `src/core/validation/stability.py`
 - Funções: `signed_rank_statistic`, `empirical_wilcoxon_pvalue`, `run_single_target`
 - Linhas aproximadas: 499-531 e 710-717
 
@@ -510,7 +510,7 @@ Testar diferenças de LogLoss ponto a ponto entre modelo full e modelo de vizinh
 
 ## Localização
 
-- Arquivo: `src/core/validation/Suficiencia.py`
+- Arquivo: `src/core/validation/sufficiency.py`
 - Função: `executar_experimento_suficiencia`
 - Linhas aproximadas: 242-257
 
@@ -907,7 +907,7 @@ Comparar evidência log-verossímil entre modelo full e modelo neighbors usando 
 
 ## Localização
 
-- Arquivo: `src/core/validation/ESTABILIDADE.py`
+- Arquivo: `src/core/validation/stability.py`
 - Funções: `lr_bootstrap_test`, `run_single_target`
 - Linhas aproximadas: 534-542 e 719-725
 
@@ -969,7 +969,7 @@ Testar se dois modelos têm a mesma capacidade preditiva média em termos de per
 
 ## Localização
 
-- Arquivo: `src/core/validation/ESTABILIDADE.py`
+- Arquivo: `src/core/validation/stability.py`
 - Funções: `diebold_mariano_test`, `run_single_target`
 - Linhas aproximadas: 545-559 e 727-729
 
@@ -1036,7 +1036,7 @@ Avaliar evidência a favor da hipótese de que os coeficientes dos eletrodos exc
 
 ## Localização
 
-- Arquivo: `src/core/validation/ESTABILIDADE.py`
+- Arquivo: `src/core/validation/stability.py`
 - Funções: `binary_fbst_evalue_favor_h0`, `multiclass_fbst_evalue_favor_h0`, `run_single_target`
 - Linhas aproximadas: 603-643 e 731-733
 
@@ -1111,7 +1111,7 @@ Testar se a vizinhança escolhida pelo MRF é melhor que subconjuntos aleatório
 
 ## Localização
 
-- Arquivo: `src/core/validation/ESTABILIDADE.py`
+- Arquivo: `src/core/validation/stability.py`
 - Funções: `test_neighborhood_optimality`, `run_single_target`
 - Linhas aproximadas: 572-591 e 744-749
 
@@ -1176,7 +1176,7 @@ Avaliar estacionariedade e quebras estruturais nas séries temporais dos alvos b
 
 ## Localização
 
-- Arquivo: `src/core/validation/ACF.py`
+- Arquivo: `src/core/validation/autocorrelation.py`
 - Função: `testar_estacionariedade`
 - Linhas aproximadas: 162-233
 - ADF móvel: `calcular_adf_movel`, linhas 258-282
@@ -1252,8 +1252,8 @@ Modelar probabilidades condicionais do alvo a partir dos sinais EEG, lags tempor
 - Binária: `src/core/prediction/binary_models.py`, `fit_logistic_model`, linhas 315-359
 - Multiclasse: `src/core/prediction/multiclass_models.py`, `fit_multiclass_logistic`, linhas 232-275
 - OvO/OvR: `src/core/prediction/multiclass_models.py`, linhas 319-455
-- Estabilidade: `src/core/validation/ESTABILIDADE.py`, `fit_logistic_model`, linhas 311-317
-- Suficiência: `src/core/validation/Suficiencia.py`, `treinar_e_prever_logistica`, linhas 107-125
+- Estabilidade: `src/core/validation/stability.py`, `fit_logistic_model`, linhas 311-317
+- Suficiência: `src/core/validation/sufficiency.py`, `treinar_e_prever_logistica`, linhas 107-125
 
 ## Trecho de Código
 
@@ -1316,10 +1316,10 @@ Estimar e selecionar vizinhanças Markovianas por verossimilhança condicional p
 
 ## Localização
 
-- Arquivo: `src/core/Core.py`
+- Arquivo: `src/core/mrf_core.py`
 - Funções: `ModeloMRF.log_verossimilhanca`, `SeletorModelos._log_verossimilhanca_condicional_estatica`, `SeletorModelos.selecionar_melhor_modelo_no_treino`
 - Linhas aproximadas: 318-323, 386-408 e 549-586
-- Chamadas: `src/core/structure_selection/Estimation.py`, linhas 199-226; `Complexity.py`, linhas 325-415
+- Chamadas: `src/core/structure_selection/estimate_neighborhoods.py`, linhas 199-226; `analyze_complexity.py`, linhas 325-415
 
 ## Trecho de Código
 
@@ -1388,11 +1388,11 @@ Quantificar trade-off entre ajuste e complexidade da vizinhança MRF.
 
 ## Localização
 
-- Arquivo: `src/core/structure_selection/Estimation.py`
+- Arquivo: `src/core/structure_selection/estimate_neighborhoods.py`
 - Linhas aproximadas: 222-243
-- Arquivo: `src/core/structure_selection/Complexity.py`
+- Arquivo: `src/core/structure_selection/analyze_complexity.py`
 - Linhas aproximadas: 238-298 e 380-415
-- Arquivo: `src/core/Core.py`
+- Arquivo: `src/core/mrf_core.py`
 - Penalização: linhas 380-383
 
 ## Trecho de Código
@@ -1457,10 +1457,10 @@ Validar modelos respeitando a ordem temporal dos sinais EEG, evitando vazamento 
 
 ## Localização
 
-- Arquivo: `src/core/structure_selection/Complexity.py`
+- Arquivo: `src/core/structure_selection/analyze_complexity.py`
 - Funções: `construir_splits_temporais`, `avaliar_vizinhanca_em_cv`
 - Linhas aproximadas: 159-178 e 238-298
-- Arquivo: `src/core/Core.py`
+- Arquivo: `src/core/mrf_core.py`
 - Funções: `precomputar_log_verossimilhanca_cv`, `avaliar_c0_validacao_cruzada`
 - Linhas aproximadas: 458-520 e 588-666
 - Pipeline preditivo: `src/core/prediction/pipeline.py`, `split_temporal`, linhas 330-338
@@ -1534,10 +1534,10 @@ Estimar intervalos de confiança empíricos para a média/mediana da log-likelih
 
 ## Localização
 
-- Arquivo: `src/core/validation/ESTABILIDADE.py`
+- Arquivo: `src/core/validation/stability.py`
 - Funções: `summary_block_bootstrap`, `run_single_target`
 - Linhas aproximadas: 562-569 e 735-739
-- Intervalos móveis: `src/core/validation/ACF.py`, `calcular_estatisticas_moveis`, linhas 236-255
+- Intervalos móveis: `src/core/validation/autocorrelation.py`, `calcular_estatisticas_moveis`, linhas 236-255
 
 ## Trecho de Código
 
@@ -1597,13 +1597,13 @@ Medir associação entre EEG e alvo sem impor modelo linear. Não é teste de hi
 
 ## Localização
 
-- Arquivo: `src/core/validation/ESTABILIDADE.py`
+- Arquivo: `src/core/validation/stability.py`
 - Função: `compute_information_metrics`
 - Linhas aproximadas: 428-442
-- Arquivo: `src/core/validation/Suficiencia.py`
+- Arquivo: `src/core/validation/sufficiency.py`
 - Função: `calcular_mi_continuo`
 - Linhas aproximadas: 89-100
-- Arquivo: `src/core/Core.py`
+- Arquivo: `src/core/mrf_core.py`
 - Função: `SeletorEletrodos._correlacao_absoluta_coluna`
 - Linhas aproximadas: 254-260
 
@@ -1752,24 +1752,24 @@ As métricas traduzem o desempenho preditivo dos modelos EEG/MRF. LogLoss e Brie
 | Permutação em blocos de Y | `src/core/prediction/statistical_tests.py` | `permutation_pvalues_binary` | Testar LogLoss contra alvo permutado em blocos | `testes_hipotese.csv` |
 | Permutação em blocos Delta LogLoss | `src/core/prediction/statistical_tests.py` | `delta_logloss_permutation_test` | Testar ganho contra baseline sob permutação | `testes_hipotese.csv` |
 | Permutação de X com retreinamento | `src/core/prediction/statistical_tests.py` | `x_permutation_retrain_logloss_test` | Testar contribuição dos preditores EEG | `testes_hipotese.csv` |
-| Wilcoxon empírico em blocos | `src/core/validation/ESTABILIDADE.py` | `empirical_wilcoxon_pvalue` | Comparar full vs neighbors com dependência temporal | `resumo_geral.csv`, `*__wilc_emp.csv` |
-| Wilcoxon em médias de blocos | `src/core/validation/Suficiencia.py` | `executar_experimento_suficiencia` | Testar diferença de LogLoss por blocos | `resumo_resultados*.csv` |
+| Wilcoxon empírico em blocos | `src/core/validation/stability.py` | `empirical_wilcoxon_pvalue` | Comparar full vs neighbors com dependência temporal | `resumo_geral.csv`, `*__wilc_emp.csv` |
+| Wilcoxon em médias de blocos | `src/core/validation/sufficiency.py` | `executar_experimento_suficiencia` | Testar diferença de LogLoss por blocos | `resumo_resultados*.csv` |
 | Wilcoxon agregado R | `src/core/reporting/ANALISE_ESTABILIDADE.Rmd` | bloco `wilcox_resumo` | Testar deltas agregados de métricas | `wilcox_resumo_deltas.csv` |
 | Wilcoxon R real vs acaso | `src/core/prediction/pvalue_gk_ch*.R` | blocos de teste estatístico | Comparar métricas reais com permutadas | `wilcoxon_global.csv`, `res_COMPLETO_*.csv` |
 | Friedman | `src/core/prediction/pvalue_gk_ch.R` | `friedman_test` | Comparar múltiplos modelos por voluntário | `ranking_friedman.csv` |
 | McNemar | `src/core/reporting/ANALISE_ESTABILIDADE.Rmd` | `rodar_mcnemar_seguro` | Comparar acerto/erro pareado full vs neighbors | `resultado_mcnemar.csv` |
 | TOST | `src/core/reporting/ANALISE_ESTABILIDADE.Rmd` | `tost_por_grupo` | Testar equivalência prática de deltas | `tost_resumo.csv` |
-| Likelihood Ratio Bootstrap | `src/core/validation/ESTABILIDADE.py` | `lr_bootstrap_test` | Comparar log-verossimilhança full vs neighbors | `lr_mbb_pvalue`, `lr_cbb_pvalue` |
-| Diebold-Mariano HAC | `src/core/validation/ESTABILIDADE.py` | `diebold_mariano_test` | Testar igualdade de capacidade preditiva | `dm_stat`, `dm_pvalue` |
-| FBST aproximado | `src/core/validation/ESTABILIDADE.py` | `binary_fbst_evalue_favor_h0`, `multiclass_fbst_evalue_favor_h0` | Evidência para coeficientes extras iguais a zero | `fbst_e_value_favor_h0` |
-| Permutação de otimalidade | `src/core/validation/ESTABILIDADE.py` | `test_neighborhood_optimality` | Comparar vizinhança MRF com eletrodos aleatórios | `p_optimality_permutation`, `*__opt_perm.csv` |
-| ADF | `src/core/validation/ACF.py` | `testar_estacionariedade`, `calcular_adf_movel` | Testar raiz unitária/estacionariedade | `*_testes_estacionariedade.csv`, `rolling_adf_*.csv` |
-| KPSS | `src/core/validation/ACF.py` | `testar_estacionariedade` | Testar estacionariedade em torno de constante | `*_testes_estacionariedade.csv` |
-| CUSUM | `src/core/validation/ACF.py` | `testar_estacionariedade` | Testar quebras/instabilidade | `*_testes_estacionariedade.csv` |
-| Regressão logística | `binary_models.py`, `multiclass_models.py`, `ESTABILIDADE.py` | `fit_logistic_model`, `fit_multiclass_logistic` | Gerar probabilidades preditivas | `predicoes_modelos.csv`, métricas |
-| Pseudo-verossimilhança MRF | `src/core/Core.py` | `log_verossimilhanca`, `_log_verossimilhanca_condicional_estatica` | Selecionar vizinhos por ajuste condicional | `modelos_escolhidos.csv` |
-| AIC/BIC/Score penalizado | `Estimation.py`, `Complexity.py`, `Core.py` | várias | Controlar complexidade estrutural | tabelas de estimativa/complexidade |
-| TimeSeriesSplit | `Complexity.py`, `Core.py` | `construir_splits_temporais`, `avaliar_c0_validacao_cruzada` | Validação temporal sem vazamento | `cv_resultados_maxtrain.csv` |
+| Likelihood Ratio Bootstrap | `src/core/validation/stability.py` | `lr_bootstrap_test` | Comparar log-verossimilhança full vs neighbors | `lr_mbb_pvalue`, `lr_cbb_pvalue` |
+| Diebold-Mariano HAC | `src/core/validation/stability.py` | `diebold_mariano_test` | Testar igualdade de capacidade preditiva | `dm_stat`, `dm_pvalue` |
+| FBST aproximado | `src/core/validation/stability.py` | `binary_fbst_evalue_favor_h0`, `multiclass_fbst_evalue_favor_h0` | Evidência para coeficientes extras iguais a zero | `fbst_e_value_favor_h0` |
+| Permutação de otimalidade | `src/core/validation/stability.py` | `test_neighborhood_optimality` | Comparar vizinhança MRF com eletrodos aleatórios | `p_optimality_permutation`, `*__opt_perm.csv` |
+| ADF | `src/core/validation/autocorrelation.py` | `testar_estacionariedade`, `calcular_adf_movel` | Testar raiz unitária/estacionariedade | `*_testes_estacionariedade.csv`, `rolling_adf_*.csv` |
+| KPSS | `src/core/validation/autocorrelation.py` | `testar_estacionariedade` | Testar estacionariedade em torno de constante | `*_testes_estacionariedade.csv` |
+| CUSUM | `src/core/validation/autocorrelation.py` | `testar_estacionariedade` | Testar quebras/instabilidade | `*_testes_estacionariedade.csv` |
+| Regressão logística | `binary_models.py`, `multiclass_models.py`, `stability.py` | `fit_logistic_model`, `fit_multiclass_logistic` | Gerar probabilidades preditivas | `predicoes_modelos.csv`, métricas |
+| Pseudo-verossimilhança MRF | `src/core/mrf_core.py` | `log_verossimilhanca`, `_log_verossimilhanca_condicional_estatica` | Selecionar vizinhos por ajuste condicional | `modelos_escolhidos.csv` |
+| AIC/BIC/Score penalizado | `estimate_neighborhoods.py`, `analyze_complexity.py`, `mrf_core.py` | várias | Controlar complexidade estrutural | tabelas de estimativa/complexidade |
+| TimeSeriesSplit | `analyze_complexity.py`, `mrf_core.py` | `construir_splits_temporais`, `avaliar_c0_validacao_cruzada` | Validação temporal sem vazamento | `cv_resultados_maxtrain.csv` |
 
 ## Testes Confirmados no Projeto
 

@@ -1,8 +1,8 @@
-# Analise Temporal com `ACF.py`
+# Analise Temporal com `autocorrelation.py`
 
 ## Objetivo
 
-[`ACF.py`](ACF.py) executa a analise temporal dos alvos binarios do projeto:
+[`autocorrelation.py`](autocorrelation.py) executa a analise temporal dos alvos binarios do projeto:
 
 - `bin_esquerda`
 - `bin_meio`

@@ -1,75 +1,33 @@
-# Resultados estruturais das vizinhanças MRF
+# Exposição dos resultados
 
-Este relatório reúne os resultados centrais sobre **seleção de vizinhanças, tamanho dos grafos e distribuição topográfica**. Os valores foram conferidos com as tabelas e figuras do relatório científico final. A unidade de análise é a vizinhança estimada para um alvo e um participante; os números abaixo são agregados para os 20 participantes descritos no relatório.
+Esta página oferece uma leitura curta dos **resultados finais** do projeto, em formato de relatório científico e sem diagramas de redes MRF. A interpretação completa, incluindo método, contexto, referências e agradecimentos, está na [síntese do relatório final](relatorios/relatorio_final_sintese.md).
 
-## Síntese por direção
+## Estrutura das seleções
 
-| Direção | Casos | `k` médio | Redução dimensional | Eletrodos mais recorrentes na vizinhança |
-| --- | ---: | ---: | ---: | --- |
-| Direita | 20 | 1,75 | 94,53% | CP6, F3, F7 e FT10 (3 ocorrências cada) |
-| Meio | 20 | 1,85 | 94,22% | P7 (4); O1, P3 e T8 (3 cada) |
-| Esquerda | 20 | 2,00 | 93,75% | P7 (4); CP2, O1, Oz e P8 (3 cada) |
+| Direção | `k` médio | Redução dimensional | KL média |
+| --- | ---: | ---: | ---: |
+| Direita | 1,75 | 94,53% | 0,0169 |
+| Meio | 1,85 | 94,22% | 0,0235 |
+| Esquerda | 2,00 | 93,75% | 0,0237 |
 
-`k` é o número de eletrodos na vizinhança. A redução dimensional é calculada em relação aos 32 eletrodos candidatos. A média de `k` entre as três direções é aproximadamente **1,87**; o texto de síntese do relatório a arredonda para cerca de 1,85. O valor por direção evita esconder diferenças entre alvos.
+Com `c = 0,3`, 35,83% das seleções tiveram um vizinho, 54,17% tiveram dois e 10% tiveram três. Assim, a configuração direcional reportada trabalha com no máximo três vizinhos.
 
-### Frequência dos eletrodos selecionados
+## Composição por direção
 
-![Frequência dos eletrodos recorrentes por direção](../results/figures/frequencia_eletrodos_por_direcao.png)
+O teste global indicou associação entre direção e composição de canais (`p < 0,001`; `ω = 0,6873`). Os resíduos ajustados destacados foram F3 para Direita, T8 e F8 para Meio e CP2 e P8 para Esquerda. Esses resultados são associações na seleção de canais; não são evidência causal nem medidas de ativação cerebral.
 
-As barras mostram os oito eletrodos mais frequentes por direção. A frequência é o número de vizinhanças, entre 20, em que o eletrodo foi selecionado; ela não é uma medida de intensidade elétrica nem de atividade cerebral.
+## Modelo multiclasse final
 
-### Grafo agregado de recorrência
+A união das informações direcionais teve média de 4,40 eletrodos e redução dimensional de 86,25%. A retenção de log-verossimilhança reportada foi 101,32%. O resumo final caracteriza o modelo reduzido como equivalente em acurácia e superior em calibração probabilística, segundo os testes descritos no relatório.
 
-![Grafo agregado com eletrodos selecionados em pelo menos três de 20 vizinhanças](../results/figures/grafo_consenso_por_direcao.png)
+## Figuras do experimento
 
-O diagrama liga cada alvo aos eletrodos que aparecem em pelo menos 3 das 20 vizinhanças daquele alvo. A espessura varia com a recorrência. É uma síntese dos grafos estimados ao longo dos casos, não uma rede individual nem uma afirmação causal.
+As imagens abaixo ilustram a tarefa e a regra probabilística geradora das direções. A matriz é uma descrição do mecanismo do jogo, não um resultado empírico dos participantes.
 
-### Mapa topográfico do relatório
+![Tela do Jogo do Goleiro](images/jogo_do_goleiro_original.jpg)
 
-![Mapa topográfico da frequência de seleção dos eletrodos](../results/figures/frequencia_eletrodos_por_direcao_mapa.png)
+![Probabilidades das próximas direções por contexto do jogo](images/transicoes_decisao_jogo.png)
 
-O mapa mostra a distribuição espacial dos eletrodos selecionados. Ele complementa a tabela de recorrências: posição no couro cabeludo e frequência de inclusão são aspectos diferentes da estrutura estimada.
+## Tabelas e proveniência
 
-## Escolha da complexidade
-
-O relatório comparou a penalidade `c` entre 0,1 e 0,5. A tabela apresenta a porcentagem de seleções de cada cardinalidade `k` em cada valor de penalidade.
-
-| `k` selecionado | `c = 0,1` | `c = 0,2` | `c = 0,3` | `c = 0,4` | `c = 0,5` |
-| ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | 12,50% | 12,92% | 35,83% | 57,71% | 70,83% |
-| 2 | 12,50% | 30,21% | 54,17% | 41,04% | 29,17% |
-| 3 | 12,50% | 46,46% | 10,00% | 1,25% | 0,00% |
-| 4 | 12,50% | 10,42% | 0,00% | 0,00% | 0,00% |
-| 5 | 29,38% | 0,00% | 0,00% | 0,00% | 0,00% |
-| 6 | 20,62% | 0,00% | 0,00% | 0,00% | 0,00% |
-| 7 | 0,00% | 0,00% | 0,00% | 0,00% | 0,00% |
-
-Em `c = 0,3`, todas as vizinhanças ficaram em `k ≤ 3`; 90% tinham um ou dois vizinhos. Esse padrão motivou o uso de `k_max = 3` nas análises direcionais subsequentes. A tabela original em CSV está em [`distribuicao_cardinalidade_por_penalidade.csv`](../results/tables/distribuicao_cardinalidade_por_penalidade.csv).
-
-## Diferenças topográficas entre direções
-
-O relatório final descreve uma associação entre a direção e a composição dos eletrodos (teste global de qui-quadrado, `p < 0,001`; tamanho de efeito reportado `ω = 0,6873`). A tabela resume os resíduos padronizados ajustados destacados no texto, com limiar de referência `|z| > 2`.
-
-| Direção | Eletrodos destacados | Resíduo ajustado reportado |
-| --- | --- | ---: |
-| Direita | F3 | 2,53 |
-| Direita | FC1, FT9, Cz e CP5 | cerca de 2,05 para o grupo reportado |
-| Meio | T8 | 2,98 |
-| Meio | F8 | 2,42 |
-| Esquerda | CP2 e P8 | cerca de 2,12 para o grupo reportado |
-
-Os resíduos são associações relativas na distribuição de seleções. Eles localizam contrastes no mapa de eletrodos; não indicam que uma região foi “ativada” nem identificam mecanismo neural causal. A tabela transcrita também está em [`associacoes_topograficas_reportadas.csv`](../results/tables/associacoes_topograficas_reportadas.csv).
-
-## Modelo multiclasse por união das vizinhanças
-
-Como etapa estrutural adicional, o relatório reuniu as vizinhanças direcionais para modelar conjuntamente as três respostas. O modelo global usou em média 4,40 eletrodos e reportou redução de 86,25% no número de variáveis. A retenção de log-verossimilhança foi 101,32% na comparação descrita no relatório; esse quociente de ajustes observados não é uma probabilidade.
-
-## Como ler e reproduzir os arquivos
-
-Os dados de EEG e os resultados linha a linha não fazem parte do repositório público. As tabelas públicas aqui são agregadas e vêm de duas fontes: (1) tabelas do relatório científico final e (2) frequência de eletrodos contada a partir das vizinhanças registradas em `Results/frequencia_eletrodos_por_direcao.csv`. A origem, unidade, cobertura e interpretação de cada arquivo estão no [inventário de resultados](../results/INVENTARIO.md).
-
-Para refazer a estimação no seu ambiente, siga o [guia de seleção estrutural](../src/core/structure_selection/README.md), informe os dados autorizados localmente e registre os parâmetros (`c`, `k_min`, `k_max`, divisão temporal) junto às saídas.
-
-## Resultado preditivo complementar
-
-A avaliação multiclasse de predição existe como análise adicional, mas não é o foco desta síntese estrutural. Ela foi mantida separadamente em [Avaliação preditiva complementar](analises_complementares/avaliacao_preditiva.md).
+Consulte o [inventário de resultados](../results/INVENTARIO.md) e o [catálogo de tabelas](../results/tables/README.md) para detalhes de unidade de análise e origem. Os dados individuais e apêndices do relatório integral não são publicados.

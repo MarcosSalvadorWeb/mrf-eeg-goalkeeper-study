@@ -2,7 +2,7 @@
 
 ## Arquivo
 
-Esta documentacao descreve [`ESTABILIDADE.py`](ESTABILIDADE.py).
+Esta documentacao descreve [`stability.py`](stability.py).
 
 ## Objetivo
 

@@ -4,7 +4,7 @@
 
 `analise_complexidade_k.py` avalia se permitir vizinhancas maiores no MRF melhora a generalizacao ou apenas aumenta a complexidade estrutural. O eixo principal da analise e `k_max`, isto e, o maior numero de eletrodos vizinhos que o modelo pode escolher.
 
-O script usa o `Core.py` como biblioteca para carregar dados, integrar EEG + comportamento, selecionar eletrodos, estimar MRF e calcular log-verossimilhanca.
+O script usa o `mrf_core.py` como biblioteca para carregar dados, integrar EEG + comportamento, selecionar eletrodos, estimar MRF e calcular log-verossimilhanca.
 
 ## Metodo de selecao
 
@@ -32,7 +32,7 @@ Importante: `Score_CV_MEAN` e `LL_CV_MEAN` aparecem nas tabelas apenas como diag
 ## Argumentos principais
 
 ```bash
-python Complexity.py \
+python analyze_complexity.py \
   --voluntarios vol01 vol02 \
   --variaveis bin_esquerda bin_meio bin_direita \
   --c0-grid 0.4 0.5 \
@@ -105,7 +105,7 @@ Se `k_escolhido` encosta frequentemente em `k_max`, o limite imposto ainda esta 
 - `salvar_resultados`: escreve as tabelas finais.
 - `gerar_graficos`: cria os graficos comparativos.
 
-## Relacao com o Core.py
+## Relacao com o mrf_core.py
 
 Este script nao duplica regras centrais. Ele usa:
 

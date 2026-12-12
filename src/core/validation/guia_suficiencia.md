@@ -2,7 +2,7 @@
 
 ## Arquivo
 
-Esta documentacao descreve [`Suficiencia.py`](Suficiencia.py).
+Esta documentacao descreve [`sufficiency.py`](sufficiency.py).
 
 ## Objetivo
 
@@ -25,12 +25,12 @@ As comparacoes usam:
 
 ## Estado Atual
 
-Este script preserva caracteristicas de uma implementacao mais antiga:
+Este script preserva características de uma implementação mais antiga:
 
-- importa `Core` e `Preds` por nomes que nao refletem a organizacao atual de `src/core/`;
+- mantém convenções antigas de preparação de dados e nomes de saída;
 - usa convencoes de saida legadas como `MODELO11-suf-*`;
 - nao ha artefatos versionados nesta pasta do repositorio que documentem esse fluxo ponta a ponta.
 
 ## Recomendacao
 
-Use este arquivo como referencia metodologica, mas trate `Suficiencia.py` como fluxo legado/experimental ate que seus imports e caminhos sejam atualizados para o layout atual do projeto.
+Trate `sufficiency.py` como fluxo legado/experimental, separado do pipeline principal. O arquivo foi preservado para reprodutibilidade histórica; seus resultados não são usados na síntese principal do relatório final.
