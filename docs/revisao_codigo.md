@@ -26,7 +26,7 @@ Os caminhos antigos `Core.py`, `Estimation.py`, `Complexity.py`, `ACF.py`, `ESTA
 
 - O cache local de combinações de eletrodos usa JSON e valida a estrutura e os tipos carregados. Isso evita desserializar `pickle`, que poderia executar código se um arquivo de cache fosse adulterado. Caches antigos em formato `.pkl` não são reutilizados e serão reconstruídos quando necessários.
 - `.gitignore` cobre configurações locais, chaves/certificados, dados brutos e saídas por participante conhecidas. Antes de publicar alterações, revise também novos formatos e diretórios de saída; regras de ignore não removem arquivos que já estejam versionados.
-- O repositório publica relatórios e tabelas agregadas. Dados EEG brutos, resultados individualizados e apêndices com valores por participante devem permanecer na área privada.
+- O repositório publica relatórios e tabelas agregadas, além das curvas ROC individuais pseudonimizadas autorizadas pelo responsável pela pesquisa. Dados EEG brutos e apêndices integrais permanecem na área privada.
 
 ## Auditoria de referências
 

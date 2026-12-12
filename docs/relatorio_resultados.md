@@ -30,4 +30,4 @@ As imagens abaixo ilustram a tarefa e a regra probabilística geradora das dire�
 
 ## Tabelas e proveniência
 
-Consulte o [inventário de resultados](../results/INVENTARIO.md) e o [catálogo de tabelas](../results/tables/README.md) para detalhes de unidade de análise e origem. Os dados individuais e apêndices do relatório integral não são publicados.
+Consulte o [inventário de resultados](../results/INVENTARIO.md), o [catálogo de tabelas](../results/tables/README.md) e as [curvas ROC por participante e direção](../results/figures/roc/README.md) para detalhes de unidade de análise e origem. Os registros EEG e apêndices integrais não são publicados.

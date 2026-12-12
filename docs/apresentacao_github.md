@@ -16,4 +16,4 @@ Use [`images/banner_grafos_eeg.png`](images/banner_grafos_eeg.png), já exibida 
 
 **Texto curto para página do projeto**
 
-> O projeto estima vizinhanças em Campos Aleatórios de Markov para sinais de EEG e estuda como os grafos variam entre direções de resposta. O repositório reúne código, documentação, resultados agregados e materiais apresentados no SIICUSP. Dados individuais não são distribuídos.
+> O projeto estima vizinhanças em Campos Aleatórios de Markov para sinais de EEG e estuda como os grafos variam entre direções de resposta. O repositório reúne código, documentação, resultados agregados, curvas ROC individuais pseudonimizadas autorizadas e materiais apresentados no SIICUSP. Os registros EEG brutos não são distribuídos.

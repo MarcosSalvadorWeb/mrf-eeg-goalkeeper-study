@@ -38,7 +38,7 @@ As vizinhanças direcionais foram pequenas em relação aos 32 canais disponíve
 
 Na etapa multiclasse, a união das informações direcionais produziu uma redução de 86,25% no número de variáveis e reteve 101,32% da log-verossimilhança do modelo completo. O relatório conclui que o modelo reduzido foi equivalente em acurácia e superior em calibração probabilística nos testes reportados. A retenção acima de 100% é uma razão entre ajustes observados, não uma probabilidade.
 
-O relatório científico final apresenta os métodos, critérios estatísticos e resultados agregados com mais detalhe. A síntese pública não inclui tabelas por participante.
+O relatório científico final apresenta os métodos, critérios estatísticos e resultados agregados com mais detalhe. O repositório também disponibiliza as curvas ROC individuais por participante e direção, organizadas em [figuras complementares](results/figures/roc/README.md); elas são um resultado preditivo adicional, não o foco central da pesquisa.
 
 ## A tarefa experimental
 
@@ -61,7 +61,7 @@ Os achados indicam associação entre direção e composição topográfica (`p 
 - [Inventário de resultados](results/INVENTARIO.md): tabelas, fontes e escopo de cada conjunto.
 - [Pôster, resumo, slides e vídeo do SIICUSP](docs/siicusp/README.md).
 
-Os PDFs integrais dos relatórios permanecem na área privada local. Os recortes publicados omitem apêndices com resultados individuais; as páginas científicas e tabelas públicas são agregadas.
+Os PDFs integrais dos relatórios permanecem na área privada local. Os recortes publicados omitem os apêndices individuais. As curvas ROC identificadas por códigos pseudonimizados foram publicadas separadamente com autorização do responsável pela pesquisa; os registros EEG brutos continuam privados.
 
 ## Implementação e fundamentos
 
@@ -83,7 +83,7 @@ source .venv/bin/activate
 python3 -m pip install -r requirements.txt
 ```
 
-Os dados EEG e as saídas por participante não são distribuídos. Configure os caminhos para dados autorizados localmente seguindo os guias antes de executar análises. Para verificar apenas os argumentos dos programas:
+Os dados EEG brutos não são distribuídos. As curvas ROC individuais publicadas são resultados derivados e pseudonimizados; as demais saídas por participante continuam locais. Configure os caminhos para dados autorizados seguindo os guias antes de executar análises. Para verificar apenas os argumentos dos programas:
 
 ```bash
 PYTHONPATH=src python3 -m core.structure_selection.estimate_neighborhoods --help

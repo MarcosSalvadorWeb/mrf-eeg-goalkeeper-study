@@ -12,4 +12,4 @@ Esta pasta contém a documentação de uso e interpretação do projeto.
 | [Materiais SIICUSP](siicusp/README.md) | Pôster, resumo, slides e vídeo da apresentação |
 | [Referências](referencias.md) | Bibliografia essencial e leituras relacionadas |
 
-Os PDFs integrais e os anexos por participante continuam na área privada de pesquisa. Este repositório publica sínteses e tabelas agregadas, sem dados individuais.
+Os PDFs integrais e os anexos por participante continuam na área privada de pesquisa. Este repositório publica sínteses e tabelas agregadas, além das curvas ROC individuais pseudonimizadas em [`results/figures/roc`](../results/figures/roc/README.md), autorizadas pelo responsável pela pesquisa. Os registros EEG brutos não são publicados.
