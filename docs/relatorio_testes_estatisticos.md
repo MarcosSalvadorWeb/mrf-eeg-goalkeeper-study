@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 15145)
-Total output lines: 1849
-
 # Relatório Técnico: Testes Estatísticos, Métricas e Validações
 
 Projeto: EEG, MRF, modelos preditivos e validação estatística.  
@@ -929,7 +926,28 @@ return obs, null_arr, float((np.sum(null_arr >= abs(obs)) + 1) / (len(null_arr) 
 - `llr_t = logp_neighbors - logp_full`: diferença de log-probabilidade no ponto.
 - `c`: centraliza a série para formar nulo.
 - `obs`: estatística LR assinada transformada.
-- `sampler`: escolhe Moving Block Bootstrap (`mbb`) ou Circular Block …145 tokens truncated…a MRF, respeitando dependência serial. MBB preserva blocos lineares; CBB permite blocos que circulam no fim da série.
+- `sampler`: escolhe Moving Block Bootstrap (`mbb`) ou Circular Block Bootstrap (`cbb`).
+- `nulls`: estatísticas reamostradas.
+- `null_arr >= abs(obs)`: cauda empírica.
+
+## Hipóteses Testadas
+
+- \(H_0\): a razão de verossimilhanças média entre full e neighbors é compatível com zero.
+- \(H_1\): há diferença log-verossímil sistemática.
+
+## Estatística do Teste
+
+\[
+LR = 2\sum_i(\log p_{full,i} - \log p_{neighbors,i})
+\]
+
+## Valor-p
+
+Proporção de estatísticas bootstrap maiores ou iguais à observada em módulo.
+
+## Interpretação na Pesquisa
+
+Mede se o modelo full possui vantagem log-verossímil significativa sobre a vizinhança MRF, respeitando dependência serial. MBB preserva blocos lineares; CBB permite blocos que circulam no fim da série.
 
 ## Variáveis Utilizadas
 
